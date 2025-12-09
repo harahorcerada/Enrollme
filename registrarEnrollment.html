@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UC Enrollment Management</title>
+  <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f9fafb;
+      display: flex;
+      min-height: 100vh;
+    }
+    
+    .sidebar {
+      width: 260px;
+      background: #10b981;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 0;
+      position: fixed;
+      height: 100vh;
+      left: 0;
+      top: 0;
+    }
+    .sidebar-logo {
+      padding: 0 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .sidebar-logo-icon {
+      width: 40px;
+      height: 40px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.125rem;
+    }
+    .sidebar-logo-text {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .sidebar a {
+      color: white;
+      text-decoration: none;
+      padding: 0.875rem 1.5rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: background 0.2s;
+      font-size: 0.9375rem;
+    }
+    .sidebar a:hover {
+      background: rgba(255,255,255,0.1);
+    }
+    .sidebar .active {
+      background: rgba(255,255,255,0.2);
+      font-weight: 500;
+    }
+    .sidebar a::before {
+      font-size: 1.125rem;
+      width: 20px;
+    }
+    .sidebar a.dashboard::before { content: "📊"; }
+    .sidebar a.courses::before { content: "📚"; }
+    .sidebar a.students::before { content: "👥"; }
+    .sidebar a.enrollments::before { content: "✍️"; }
+    .sidebar a.payments::before { content: "💳"; }
+    .sidebar a.reports::before { content: "📄"; }
+    .sidebar a.communication::before { content: "💬"; }
+    .sidebar a.settings::before { content: "⚙️"; }
+
+    .main {
+      flex: 1;
+      margin-left: 260px;
+      display: flex;
+      flex-direction: column;
+      background: #10b981;
+    }
+    
+    .header {
+      background: #10b981;
+      color: white;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .logo {
+      width: 60px;
+      height: 60px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.5rem;
+    }
+    .header-title h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    .header-title p {
+      font-size: 0.9375rem;
+      opacity: 0.9;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .user-info {
+      text-align: right;
+    }
+    .user-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+    }
+    .user-role {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+    }
+    .btn-logout {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 0.625rem 1.25rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .btn-logout:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .content-area {
+      background: #f9fafb;
+      flex: 1;
+      padding: 2rem;
+      border-radius: 1.5rem 1.5rem 0 0;
+      margin-top: -1rem;
+    }
+    .welcome {
+      margin-bottom: 2rem;
+    }
+    .welcome h2 {
+      font-size: 1.75rem;
+      color: #111827;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+    .welcome p {
+      color: #6b7280;
+      font-size: 0.9375rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.2s;
+    }
+    .stat-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+    .stat-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+    }
+    .stat-icon.purple { background: #e9d5ff; }
+    .stat-icon.blue { background: #dbeafe; }
+    .stat-icon.green { background: #d1fae5; }
+    .stat-icon.yellow { background: #fef3c7; }
+    .stat-icon.red { background: #fee2e2; }
+    .stat-info h3 {
+      color: #6b7280;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.375rem;
+    }
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 0;
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      padding: 0.875rem 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #6b7280;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      position: relative;
+      bottom: -2px;
+    }
+    .tab:hover {
+      color: #111827;
+      background: #f9fafb;
+    }
+    .tab.active {
+      color: #10b981;
+      border-bottom-color: #10b981;
+      background: transparent;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 1.5rem;
+    }
+    .card-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .card-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 0.25rem;
+    }
+    .card-description {
+      color: #6b7280;
+      font-size: 0.875rem;
+    }
+    .card-content {
+      padding: 1.5rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .search {
+      flex: 1;
+      position: relative;
+    }
+    .search input {
+      width: 100%;
+      padding: 0.625rem 0.875rem 0.625rem 2.5rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+    }
+    .search .sicon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.5;
+    }
+    .controls select {
+      padding: 0.625rem 0.875rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      background: white;
+    }
+
+    .pending-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .pending-item {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+    }
+    .pending-item:hover {
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .flex {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .student-info {
+      flex: 1;
+    }
+    .student-name {
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 0.125rem;
+    }
+    .muted {
+      color: #6b7280;
+      font-size: 0.8125rem;
+    }
+    .small {
+      font-size: 0.875rem;
+      color: #374151;
+      margin-top: 0.25rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    th, td {
+      padding: 0.875rem;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    th {
+      background: #f9fafb;
+      color: #374151;
+      font-weight: 600;
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+    td {
+      color: #4b5563;
+    }
+    tr:hover {
+      background: #f9fafb;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    .tag.green {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .tag.yellow {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .tag.blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .tag.red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+    .btn-small {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+    }
+    .btn-approve {
+      background: #10b981;
+      color: white;
+    }
+    .btn-approve:hover {
+      background: #059669;
+    }
+    .btn-reject {
+      background: #ef4444;
+      color: white;
+    }
+    .btn-reject:hover {
+      background: #dc2626;
+    }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+    }
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .empty {
+      padding: 3rem;
+      text-align: center;
+      color: #6b7280;
+    }
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+    .empty-text {
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 9999;
+    }
+    .toast {
+      background: #111827;
+      color: white;
+      padding: 1rem 1.25rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      font-size: 0.875rem;
+      font-weight: 500;
+      animation: slideIn 0.3s ease-out;
+    }
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.2s;
+    }
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-content {
+      background: white;
+      border-radius: 0.75rem;
+      width: 90%;
+      max-width: 500px;
+      animation: slideUp 0.3s;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #111827;
+    }
+    .modal-body {
+      padding: 1.5rem;
+    }
+    .modal-body p {
+      color: #6b7280;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    @media(max-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    @media(max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .controls {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">UC</div>
+      <div class="sidebar-logo-text">University<br>of Cebu</div>
+    </div>
+    <a href="registrarDashboard.html" class="dashboard">Dashboard</a>
+    <a href="course-management.html" class="courses">Course Management</a>
+    <a href="studentmanagement.html" class="students">Student Management</a>
+    <a href="#" class="enrollments active">Enrollments</a>
+    <a href="registrarPayment.html" class="payments">Payment Verification</a>
+    <a href="#" class="reports">Reports</a>
+    <a href="#" class="communication">Communication</a>
+    <a href="#" class="settings">Settings</a>
+  </div>
+
+  <div class="main">
+    <div class="header">
+      <div class="header-left">
+        <div class="logo">UC</div>
+        <div class="header-title">
+          <h1>UC Enrollment System</h1>
+          <p>University of Cebu</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="user-info">
+          <div class="user-name">Hara Horcerada</div>
+          <div class="user-role">Registrar</div>
+        </div>
+        <button class="btn-logout">Logout</button>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <div class="welcome">
+        <h2>Enrollment Management</h2>
+        <p>Review and manage student enrollments</p>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="pending">Pending Approvals</button>
+        <button class="tab" data-tab="waitlist">Waitlist</button>
+        <button class="tab" data-tab="all">All Enrollments</button>
+      </div>
+
+      <div id="contentArea"></div>
+
+      <div class="toast-wrap" id="toastWrap"></div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title" id="confirmTitle">Confirm Action</div>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage">Are you sure you want to proceed?</p>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="closeConfirmModal()">Cancel</button>
+          <button class="btn btn-approve" id="confirmBtn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mockUsers = [
+      { id: '1', name: 'Maria Santos', email: 'maria.santos@uc.edu.ph', role: 'student', studentId: '2021-12345', program: 'Computer Science', yearLevel: 3, isActive: true, createdAt: '2021-08-15', lastLogin: '2024-01-17 09:00:00' },
+      { id: '2', name: 'John Dela Cruz', email: 'john.delacruz@uc.edu.ph', role: 'registrar', isActive: true, createdAt: '2020-06-01', lastLogin: '2024-01-17 08:30:00' },
+      { id: '3', name: 'Ana Rodriguez', email: 'ana.rodriguez@uc.edu.ph', role: 'admin', isActive: true, createdAt: '2019-03-01', lastLogin: '2024-01-17 07:45:00' },
+      { id: '4', name: 'Carlos Mendoza', email: 'carlos.mendoza@uc.edu.ph', role: 'student', studentId: '2022-67890', program: 'Information Technology', yearLevel: 2, isActive: true, createdAt: '2022-08-15', lastLogin: '2024-01-16 18:00:00' },
+      { id: '5', name: 'Elena Reyes', email: 'elena.reyes@uc.edu.ph', role: 'student', studentId: '2020-11111', program: 'Computer Science', yearLevel: 4, isActive: true, createdAt: '2020-08-15', lastLogin: '2024-01-17 10:15:00' }
+    ];
+
+    const mockCourses = [
+      { id: '1', code: 'CS301', title: 'Data Structures and Algorithms', units: 3, schedule: 'MWF 10:00-11:00 AM', instructor: 'Prof. Garcia', capacity: 40, enrolled: 35, prerequisites: ['CS201','MATH201'], department: 'Computer Science', room: 'CS-Lab 1', fee: 2500, description: 'Advanced study of data structures and algorithm design techniques.', isActive:true },
+      { id: '2', code: 'CS302', title: 'Database Management Systems', units: 3, schedule: 'TTH 1:00-2:30 PM', instructor: 'Dr. Reyes', capacity: 35, enrolled: 28, prerequisites: ['CS201'], department: 'Computer Science', room: 'CS-Lab 2', fee: 2500, description: 'Comprehensive study of database design, implementation, and management.', isActive:true },
+      { id: '3', code: 'MATH301', title: 'Discrete Mathematics', units: 3, schedule: 'MWF 2:00-3:00 PM', instructor: 'Prof. Torres', capacity: 45, enrolled: 42, prerequisites: ['MATH201'], department: 'Mathematics', room: 'MATH-101', fee: 2200, description: 'Mathematical foundations for computer science.', isActive:true },
+      { id: '4', code: 'ENG301', title: 'Technical Writing', units: 2, schedule: 'TTH 10:00-11:00 AM', instructor: 'Prof. Martinez', capacity: 50, enrolled: 25, prerequisites: ['ENG201'], department: 'English', room: 'ENG-201', fee: 1800, description: 'Professional and technical communication skills.', isActive:true },
+      { id: '5', code: 'CS303', title: 'Software Engineering', units: 3, schedule: 'MWF 3:00-4:00 PM', instructor: 'Dr. Lopez', capacity: 30, enrolled: 30, prerequisites: ['CS301','CS302'], department: 'Computer Science', room: 'CS-Lab 3', fee: 2800, description: 'Software development lifecycle and project management.', isActive:true },
+      { id: '6', code: 'IT201', title: 'Web Development Fundamentals', units: 3, schedule: 'MWF 8:00-9:00 AM', instructor: 'Prof. Villanueva', capacity: 35, enrolled: 20, prerequisites: ['IT101'], department: 'Information Technology', room: 'IT-Lab 1', fee: 2400, description: 'Introduction to web development using modern technologies.', isActive:true },
+      { id: '7', code: 'CS401', title: 'Machine Learning', units: 3, schedule: 'TTH 3:00-4:30 PM', instructor: 'Dr. Castro', capacity: 25, enrolled: 18, prerequisites: ['CS301','MATH301'], department: 'Computer Science', room: 'CS-Lab 4', fee: 3000, description: 'Introduction to machine learning algorithms and applications.', isActive:true }
+    ];
+
+    let enrollments = [
+      { id: '1', studentId: '1', courseId: '1', status: 'enrolled', enrollmentDate: '2024-01-15', paymentStatus: 'paid', semester: 'First Semester', academicYear: '2023-2024' },
+      { id: '2', studentId: '1', courseId: '2', status: 'enrolled', enrollmentDate: '2024-01-15', paymentStatus: 'pending', semester: 'First Semester', academicYear: '2023-2024' },
+      { id: '3', studentId: '1', courseId: '4', status: 'waitlisted', enrollmentDate: '2024-01-16', paymentStatus: 'pending', semester: 'First Semester', academicYear: '2023-2024' },
+      { id: '4', studentId: '4', courseId: '6', status: 'pending', enrollmentDate: '2024-01-14', paymentStatus: 'pending', semester: 'First Semester', academicYear: '2023-2024' },
+      { id: '5', studentId: '5', courseId: '7', status: 'pending', enrollmentDate: '2024-01-13', paymentStatus: 'pending', semester: 'First Semester', academicYear: '2023-2024' }
+    ];
+
+    let confirmCallback = null;
+
+    function getStudent(id){ return mockUsers.find(u=>u.id===id) || null; }
+    function getCourse(id){ return mockCourses.find(c=>c.id===id) || null; }
+    function initials(name){
+      if(!name) return '';
+      return name.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase();
+    }
+    function toast(msg, timeout=2500){
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(6px)'; }, timeout-300);
+      setTimeout(()=>el.remove(), timeout);
+    }
+    function escapeHtml(s=''){ return (''+s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+
+    function openConfirmModal(title, message, callback) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = callback;
+      document.getElementById('confirmModal').classList.add('active');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('active');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmBtn').onclick = function() {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    };
+
+    window.onclick = function(event) {
+      if (event.target.id === 'confirmModal') {
+        closeConfirmModal();
+      }
+    };
+
+    function renderStats(){
+      const container = document.getElementById('statsGrid');
+      const total = enrollments.length;
+      const enrolled = enrollments.filter(e=>e.status==='enrolled').length;
+      const pending = enrollments.filter(e=>e.status==='pending').length;
+      const waitlisted = enrollments.filter(e=>e.status==='waitlisted').length;
+      const dropped = enrollments.filter(e=>e.status==='dropped').length;
+
+      container.innerHTML = `
+        <div class="stat-card">
+          <div class="stat-icon purple">📚</div>
+          <div class="stat-info">
+            <h3>Total</h3>
+            <div class="stat-value">${total}</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-info">
+            <h3>Enrolled</h3>
+            <div class="stat-value">${enrolled}</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon yellow">⏳</div>
+          <div class="stat-info">
+            <h3>Pending</h3>
+            <div class="stat-value">${pending}</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">🕒</div>
+          <div class="stat-info">
+            <h3>Waitlisted</h3>
+            <div class="stat-value">${waitlisted}</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">⛔</div>
+          <div class="stat-info">
+            <h3>Dropped</h3>
+            <div class="stat-value">${dropped}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function approveEnrollment(enrollmentId) {
+      openConfirmModal(
+        'Approve Enrollment',
+        'Are you sure you want to approve this enrollment request?',
+        () => {
+          const enrollment = enrollments.find(e => e.id === enrollmentId);
+          if (enrollment) {
+            enrollment.status = 'enrolled';
+            const student = getStudent(enrollment.studentId);
+            const course = getCourse(enrollment.courseId);
+            toast(`✅ Approved ${student?.name} for ${course?.code}`);
+            renderStats();
+            renderCurrentTab();
+          }
+        }
+      );
+    }
+
+    function rejectEnrollment(enrollmentId) {
+      openConfirmModal(
+        'Reject Enrollment',
+        'Are you sure you want to reject this enrollment request?',
+        () => {
+          const enrollment = enrollments.find(e => e.id === enrollmentId);
+          if (enrollment) {
+            enrollment.status = 'dropped';
+            const student = getStudent(enrollment.studentId);
+            const course = getCourse(enrollment.courseId);
+            toast(`❌ Rejected ${student?.name} for ${course?.code}`);
+            renderStats();
+            renderCurrentTab();
+          }
+        }
+      );
+    }
+
+    function renderPending(){
+      const dom = document.getElementById('contentArea');
+      const pendingEnrolls = enrollments.filter(e=>e.status==='pending');
+      dom.innerHTML = '';
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      
+      const header = document.createElement('div');
+      header.className = 'card-header';
+      header.innerHTML = `
+        <div class="card-title">Pending Approvals</div>
+        <div class="card-description">Review and approve student enrollment requests</div>
+      `;
+      card.appendChild(header);
+
+      const content = document.createElement('div');
+      content.className = 'card-content';
+
+      if (pendingEnrolls.length === 0) {
+        content.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">✅</div>
+            <div class="empty-text">No pending enrollments</div>
+          </div>
+        `;
+      } else {
+        const list = document.createElement('div');
+        list.className = 'pending-list';
+
+        pendingEnrolls.forEach(enrollment => {
+          const student = getStudent(enrollment.studentId);
+          const course = getCourse(enrollment.courseId);
+          
+          const item = document.createElement('div');
+          item.className = 'pending-item';
+          item.innerHTML = `
+            <div class="flex">
+              <div class="avatar">${initials(student?.name)}</div>
+              <div class="student-info">
+                <div class="student-name">${escapeHtml(student?.name)}</div>
+                <div class="muted">${escapeHtml(student?.studentId)} • ${escapeHtml(student?.program)}</div>
+                <div class="small"><strong>${escapeHtml(course?.code)}</strong> - ${escapeHtml(course?.title)}</div>
+                <div class="muted">${escapeHtml(course?.schedule)}</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-approve btn-small" onclick="approveEnrollment('${enrollment.id}')">Approve</button>
+              <button class="btn btn-reject btn-small" onclick="rejectEnrollment('${enrollment.id}')">Reject</button>
+            </div>
+          `;
+          list.appendChild(item);
+        });
+
+        content.appendChild(list);
+      }
+
+      card.appendChild(content);
+      dom.appendChild(card);
+    }
+
+    function renderWaitlist(){
+      const dom = document.getElementById('contentArea');
+      const waitlistedEnrolls = enrollments.filter(e=>e.status==='waitlisted');
+      dom.innerHTML = '';
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      
+      const header = document.createElement('div');
+      header.className = 'card-header';
+      header.innerHTML = `
+        <div class="card-title">Waitlisted Students</div>
+        <div class="card-description">Students waiting for slots to open up</div>
+      `;
+      card.appendChild(header);
+
+      const content = document.createElement('div');
+      content.className = 'card-content';
+
+      if (waitlistedEnrolls.length === 0) {
+        content.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">👥</div>
+            <div class="empty-text">No students on waitlist</div>
+          </div>
+        `;
+      } else {
+        const list = document.createElement('div');
+        list.className = 'pending-list';
+
+        waitlistedEnrolls.forEach(enrollment => {
+          const student = getStudent(enrollment.studentId);
+          const course = getCourse(enrollment.courseId);
+          
+          const item = document.createElement('div');
+          item.className = 'pending-item';
+          item.innerHTML = `
+            <div class="flex">
+              <div class="avatar">${initials(student?.name)}</div>
+              <div class="student-info">
+                <div class="student-name">${escapeHtml(student?.name)}</div>
+                <div class="muted">${escapeHtml(student?.studentId)} • ${escapeHtml(student?.program)}</div>
+                <div class="small"><strong>${escapeHtml(course?.code)}</strong> - ${escapeHtml(course?.title)}</div>
+                <div class="muted">Enrolled since: ${escapeHtml(enrollment.enrollmentDate)}</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-approve btn-small" onclick="approveEnrollment('${enrollment.id}')">Approve</button>
+              <button class="btn btn-secondary btn-small" onclick="rejectEnrollment('${enrollment.id}')">Remove</button>
+            </div>
+          `;
+          list.appendChild(item);
+        });
+
+        content.appendChild(list);
+      }
+
+      card.appendChild(content);
+      dom.appendChild(card);
+    }
+
+    function getStatusTag(status) {
+      const statusMap = {
+        'enrolled': { class: 'green', text: 'Enrolled', icon: '✓' },
+        'pending': { class: 'yellow', text: 'Pending', icon: '⏳' },
+        'waitlisted': { class: 'blue', text: 'Waitlisted', icon: '🕒' },
+        'dropped': { class: 'red', text: 'Dropped', icon: '✕' }
+      };
+      const s = statusMap[status] || statusMap['pending'];
+      return `<span class="tag ${s.class}">${s.icon} ${s.text}</span>`;
+    }
+
+    function getPaymentTag(paymentStatus) {
+      if (paymentStatus === 'paid') {
+        return '<span class="tag green">✓ Paid</span>';
+      }
+      return '<span class="tag yellow">⏳ Pending</span>';
+    }
+
+    function renderAllEnrollments(){
+      const dom = document.getElementById('contentArea');
+      dom.innerHTML = '';
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      
+      const header = document.createElement('div');
+      header.className = 'card-header';
+      header.innerHTML = `
+        <div class="card-title">All Enrollments</div>
+        <div class="card-description">Complete list of all enrollment records</div>
+      `;
+      card.appendChild(header);
+
+      const content = document.createElement('div');
+      content.className = 'card-content';
+
+      const controls = document.createElement('div');
+      controls.className = 'controls';
+      controls.innerHTML = `
+        <div class="search">
+          <span class="sicon">🔍</span>
+          <input type="text" placeholder="Search by student name or course code..." id="searchInput">
+        </div>
+        <select id="statusFilter">
+          <option value="all">All Status</option>
+          <option value="enrolled">Enrolled</option>
+          <option value="pending">Pending</option>
+          <option value="waitlisted">Waitlisted</option>
+          <option value="dropped">Dropped</option>
+        </select>
+      `;
+      content.appendChild(controls);
+
+      const tableWrap = document.createElement('div');
+      tableWrap.id = 'enrollmentTable';
+      content.appendChild(tableWrap);
+
+      card.appendChild(content);
+      dom.appendChild(card);
+
+      renderEnrollmentTable();
+
+      document.getElementById('searchInput').addEventListener('input', renderEnrollmentTable);
+      document.getElementById('statusFilter').addEventListener('change', renderEnrollmentTable);
+    }
+
+    function renderEnrollmentTable() {
+      const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+      const statusFilter = document.getElementById('statusFilter')?.value || 'all';
+
+      let filtered = enrollments;
+
+      if (statusFilter !== 'all') {
+        filtered = filtered.filter(e => e.status === statusFilter);
+      }
+
+      if (searchTerm) {
+        filtered = filtered.filter(e => {
+          const student = getStudent(e.studentId);
+          const course = getCourse(e.courseId);
+          return (
+            student?.name.toLowerCase().includes(searchTerm) ||
+            course?.code.toLowerCase().includes(searchTerm) ||
+            course?.title.toLowerCase().includes(searchTerm)
+          );
+        });
+      }
+
+      const tableWrap = document.getElementById('enrollmentTable');
+      
+      if (filtered.length === 0) {
+        tableWrap.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">📋</div>
+            <div class="empty-text">No enrollments found</div>
+          </div>
+        `;
+        return;
+      }
+
+      let tableHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Schedule</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      filtered.forEach(enrollment => {
+        const student = getStudent(enrollment.studentId);
+        const course = getCourse(enrollment.courseId);
+        
+        tableHTML += `
+          <tr>
+            <td>
+              <strong>${escapeHtml(student?.name)}</strong><br>
+              <span class="muted">${escapeHtml(student?.studentId)}</span>
+            </td>
+            <td>
+              <strong>${escapeHtml(course?.code)}</strong><br>
+              <span class="muted">${escapeHtml(course?.title)}</span>
+            </td>
+            <td>${escapeHtml(course?.schedule)}</td>
+            <td>${escapeHtml(enrollment.enrollmentDate)}</td>
+            <td>${getStatusTag(enrollment.status)}</td>
+            <td>${getPaymentTag(enrollment.paymentStatus)}</td>
+            <td>
+              <div class="actions">
+                ${enrollment.status === 'pending' ? 
+                  `<button class="btn btn-approve btn-small" onclick="approveEnrollment('${enrollment.id}')">Approve</button>` : 
+                  `<button class="btn btn-secondary btn-small">View</button>`
+                }
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tableHTML += `
+          </tbody>
+        </table>
+      `;
+
+      tableWrap.innerHTML = tableHTML;
+    }
+
+    let currentTab = 'pending';
+
+    function renderCurrentTab() {
+      if (currentTab === 'pending') {
+        renderPending();
+      } else if (currentTab === 'waitlist') {
+        renderWaitlist();
+      } else if (currentTab === 'all') {
+        renderAllEnrollments();
+      }
+    }
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        
+        currentTab = this.dataset.tab;
+        renderCurrentTab();
+      });
+    });
+
+    renderStats();
+    renderPending();
+          // Create the table element
+      const table = document.createElement('table');
+
+      // Create table header row
+      const thead = document.createElement('thead');
+      thead.innerHTML = `
+        <tr>
+          <th>Student Name</th>
+          <th>Student ID</th>
+          <th>Program</th>
+          <th>Course Code</th>
+          <th>Course Title</th>
+          <th>Units</th>
+          <th>Schedule</th>
+          <th>Status</th>
+          <th>Payment</th>
+          <th>Actions</th>
+        </tr>`;
+      table.appendChild(thead);
+
+      // Create table body
+      const tbody = document.createElement('tbody');
+
+      // Get current filter values
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      // Filter enrollments based on search and status
+      const filteredEnrollments = enrollments.filter(e => {
+        const student = getStudent(e.studentId);
+        const course = getCourse(e.courseId);
+        const matchesSearch = student?.name.toLowerCase().includes(searchTerm) || course?.code.toLowerCase().includes(searchTerm);
+        const matchesStatus = statusFilter === 'all' || e.status === statusFilter;
+        return matchesSearch && matchesStatus;
+      });
+
+      // Populate table rows
+      filteredEnrollments.forEach(enrollment => {
+        const student = getStudent(enrollment.studentId);
+        const course = getCourse(enrollment.courseId);
+
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+          <td>${escapeHtml(student?.name)}</td>
+          <td>${escapeHtml(student?.studentId)}</td>
+          <td>${escapeHtml(student?.program)}</td>
+          <td>${escapeHtml(course?.code)}</td>
+          <td>${escapeHtml(course?.title)}</td>
+          <td>${course?.units}</td>
+          <td>${escapeHtml(course?.schedule)}</td>
+          <td>${getStatusTag(enrollment.status)}</td>
+          <td>${getPaymentTag(enrollment.paymentStatus)}</td>
+          <td>
+            <div class="actions">
+              ${enrollment.status !== 'enrolled' ? `<button class="btn btn-approve btn-small" onclick="approveEnrollment('${enrollment.id}')">Approve</button>` : ''}
+              ${enrollment.status !== 'dropped' ? `<button class="btn btn-reject btn-small" onclick="rejectEnrollment('${enrollment.id}')">Reject</button>` : ''}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      content.appendChild(table);
+      dom.appendChild(card);
+
+      // Add event listeners for search and filter
+      document.getElementById('searchInput').addEventListener('input', renderAllEnrollments);
+      document.getElementById('statusFilter').addEventListener('change', renderAllEnrollments);
+    
+
+    // Call renderAllEnrollments initially and whenever needed
+    renderAllEnrollments();
+
+    // Function to handle tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.onclick = function() {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        currentTab = this.dataset.tab;
+        if (currentTab === 'pending') {
+          renderPending();
+        } else if (currentTab === 'waitlist') {
+          renderWaitlist();
+        } else {
+          renderAllEnrollments();
+        }
+      };
+    });
+  </script>
+</body>
+</html>
+    
+    

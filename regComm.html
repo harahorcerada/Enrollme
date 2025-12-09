@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication - UC Registrar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f9fafb;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #10b981;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar-logo {
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.125rem;
+        }
+
+        .sidebar-logo-text {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 0.875rem 1.5rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: background 0.2s;
+            font-size: 0.9375rem;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .sidebar .active {
+            background: rgba(255,255,255,0.2);
+            font-weight: 500;
+        }
+
+        .sidebar a::before {
+            font-size: 1.125rem;
+            width: 20px;
+        }
+
+        .sidebar a.dashboard::before { content: "📊"; }
+        .sidebar a.courses::before { content: "📚"; }
+        .sidebar a.students::before { content: "👥"; }
+        .sidebar a.enrollments::before { content: "✍️"; }
+        .sidebar a.payments::before { content: "💳"; }
+        .sidebar a.reports::before { content: "📄"; }
+        .sidebar a.communication::before { content: "💬"; }
+        .sidebar a.settings::before { content: "⚙️"; }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            background: #10b981;
+        }
+
+        /* Header */
+        .header {
+            background: #10b981;
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-title p {
+            font-size: 0.9375rem;
+            opacity: 0.9;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9375rem;
+        }
+
+        .user-role {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Content Area */
+        .content-area {
+            background: #f9fafb;
+            flex: 1;
+            padding: 2rem;
+            border-radius: 1.5rem 1.5rem 0 0;
+            margin-top: -1rem;
+            overflow-y: auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h2 {
+            font-size: 1.75rem;
+            color: #111827;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            font-size: 0.9375rem;
+        }
+
+        .btn-primary {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-outline {
+            background: white;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-outline:hover {
+            background: #f9fafb;
+            border-color: #9ca3af;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8125rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-card .stat-info h3 {
+            color: #6b7280;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.375rem;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.625rem 0.75rem 0.625rem 2.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Tabs */
+        .tabs {
+            margin-bottom: 1.5rem;
+        }
+
+        .tabs-list {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-trigger {
+            background: none;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #6b7280;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+
+        .tab-trigger:hover {
+            color: #374151;
+        }
+
+        .tab-trigger.active {
+            color: #10b981;
+            border-bottom-color: #10b981;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Message Card */
+        .message-card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .message-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .message-left {
+            flex: 1;
+        }
+
+        .message-title-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .message-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .message-meta {
+            font-size: 0.8125rem;
+            color: #6b7280;
+            margin-bottom: 0.625rem;
+        }
+
+        .message-content {
+            font-size: 0.875rem;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .message-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.75rem;
+            min-width: 120px;
+        }
+
+        .read-count {
+            text-align: right;
+            font-size: 0.8125rem;
+            color: #6b7280;
+        }
+
+        .read-count .count {
+            font-weight: 600;
+            color: #111827;
+            display: block;
+            font-size: 0.875rem;
+        }
+
+        .message-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 1.125rem;
+            padding: 0.25rem;
+            border-radius: 0.25rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon:hover {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        /* Badge */
+        .badge {
+            padding: 0.25rem 0.625rem;
+            border-radius: 0.375rem;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            border: 1px solid;
+            text-transform: lowercase;
+        }
+
+        .badge-normal {
+            background: #f3f4f6;
+            color: #374151;
+            border-color: #e5e7eb;
+        }
+
+        .badge-high {
+            background: #fed7aa;
+            color: #9a3412;
+            border-color: #fdba74;
+        }
+
+        .badge-urgent {
+            background: #fecaca;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        .badge-sent {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+
+        .badge-draft {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fde68a;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        /* Compose Form Modal */
+        .compose-form {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+        }
+
+        .form-header h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .form-body {
+            padding: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.625rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            position: sticky;
+            bottom: 0;
+            background: white;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 1.5rem;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .btn-close:hover {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        /* Delete Confirmation Modal */
+        .delete-modal {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            padding: 1.5rem;
+        }
+
+        .delete-modal-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #fee2e2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+        }
+
+        .delete-modal h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #111827;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .delete-modal p {
+            font-size: 0.875rem;
+            color: #6b7280;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .delete-modal-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background: white;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background: #f9fafb;
+        }
+
+        .btn-delete {
+            flex: 1;
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.active {
+            display: flex;
+        }
+
+        .toast.success {
+            border-left: 4px solid #10b981;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                flex-direction: row;
+                padding: 1rem;
+                overflow-x: auto;
+            }
+            .sidebar-logo { display: none; }
+            .sidebar a { padding: 0.75rem 1rem; font-size: 0.875rem; }
+            .main { margin-left: 0; }
+            .form-grid { grid-template-columns: 1fr; }
+            .message-card { flex-direction: column; }
+            .message-right { flex-direction: row; justify-content: space-between; width: 100%; }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">UC</div>
+            <div class="sidebar-logo-text">University<br>of Cebu</div>
+        </div>
+        <a href="registrarDash.html" class="dashboard">Dashboard</a>
+        <a href="course-management.html" class="courses">Course Management</a>
+        <a href="studentmanagement.html" class="students">Student Management</a>
+        <a href="registrarEnrollment.html" class="enrollments">Enrollments</a>
+        <a href="registrarPayment.html" class="payments">Payment Verification</a>
+        <a href="registrarReports.html" class="reports">Reports</a>
+        <a href="#" class="communication active">Communication</a>
+        <a href="#" class="settings">Settings</a>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">UC</div>
+                <div class="header-title">
+                    <h1>UC Enrollment System</h1>
+                    <p>University of Cebu</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-name" id="userName">Loading...</div>
+                    <div class="user-role">Registrar</div>
+                </div>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div>
+                    <h2>Communication</h2>
+                    <p>Send announcements and messages to students</p>
+                </div>
+                <button class="btn-primary" onclick="toggleComposeForm()">
+                    <span>✉️</span> Compose Message
+                </button>
+            </div>
+
+            <!-- Communication Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Messages Sent</h3>
+                        <div class="stat-value">24</div>
+                    </div>
+                    <div class="stat-icon">✉️</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Announcements</h3>
+                        <div class="stat-value">18</div>
+                    </div>
+                    <div class="stat-icon">📢</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Average Read Rate</h3>
+                        <div class="stat-value">87%</div>
+                    </div>
+                    <div class="stat-icon">👁️</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Active Recipients</h3>
+                        <div class="stat-value">1,263</div>
+                    </div>
+                    <div class="stat-icon">👥</div>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="card">
+                <div class="card-content">
+                    <div class="search-bar">
+                        <div class="search-wrapper">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" id="searchInput" placeholder="Search messages..." onkeyup="filterMessages()">
+                        </div>
+                        <button class="btn-outline">
+                            <span>🔽</span> Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <div class="tabs-list">
+                    <button class="tab-trigger active" onclick="switchTab('announcements')">Announcements</button>
+                    <button class="tab-trigger" onclick="switchTab('messages')">Messages</button>
+                    <button class="tab-trigger" onclick="switchTab('drafts')">Drafts</button>
+                </div>
+
+                <!-- Announcements Tab -->
+                <div class="tab-content active" id="announcements-tab"></div>
+
+                <!-- Messages Tab -->
+                <div class="tab-content" id="messages-tab"></div>
+
+                <!-- Drafts Tab -->
+                <div class="tab-content" id="drafts-tab"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compose Form Modal -->
+    <div class="modal-overlay" id="composeModal">
+        <div class="compose-form">
+            <div class="form-header">
+                <h3 id="formTitle">Compose Message</h3>
+                <button class="btn-close" onclick="toggleComposeForm()">×</button>
+            </div>
+
+            <div class="form-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Message Type</label>
+                        <select class="form-select" id="messageType">
+                            <option value="announcement">Announcement</option>
+                            <option value="message">Message</option>
+                            <option value="notification">Notification</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" id="messagePriority">
+                            <option value="normal">Normal</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Send To</label>
+                    <select class="form-select" id="messageRecipient" onchange="toggleRecipientDetails()">
+                        <option value="all">All Students</option>
+                        <option value="program">Specific Program</option>
+                        <option value="year">Specific Year Level</option>
+                        <option value="course">Specific Course</option>
+                        <option value="individual">Individual Student</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="recipientDetailsGroup" style="display: none;">
+                    <label class="form-label" id="recipientDetailsLabel">Details</label>
+                    <input type="text" class="form-input" id="recipientDetails" placeholder="Enter details">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Subject/Title</label>
+                    <input type="text" class="form-input" id="messageTitle" placeholder="Enter message title">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Message Content</label>
+                    <textarea class="form-textarea" id="messageContent" placeholder="Type your message here..."></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn-outline" onclick="saveDraft()">Save as Draft</button>
+                <button class="btn-primary" onclick="sendMessage()">
+                    <span>✉️</span> Send Message
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="delete-modal">
+            <div class="delete-modal-icon">🗑️</div>
+            <h3>Delete Message</h3>
+            <p>Are you sure you want to delete this message? This action cannot be undone.</p>
+            <div class="delete-modal-actions">
+                <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn-delete" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span id="toastIcon">✓</span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        let messages = [
+            {
+                id: '1',
+                type: 'announcement',
+                title: 'Enrollment Period Extended',
+                content: 'The enrollment period has been extended to August 31, 2024. Please ensure all documents are submitted before the deadline.',
+                recipient: 'all',
+                recipientDetails: 'All Students',
+
+                sentAt: '2024-08-15T10:00:00',
+                status: 'sent',
+                priority: 'high',
+                readCount: 1156,
+                totalRecipients: 1263
+            },
+            {
+                id: '2',
+                type: 'announcement',
+                title: 'New Course Offerings - AY 2024-2025',
+                content: 'We are excited to announce new course offerings for the upcoming academic year. Check the course catalog for details.',
+                recipient: 'all',
+                recipientDetails: 'All Students',
+                sentAt: '2024-08-10T14:30:00',
+                status: 'sent',
+                priority: 'normal',
+                readCount: 1098,
+                totalRecipients: 1263
+            },
+            {
+                id: '3',
+                type: 'message',
+                title: 'Payment Verification Required',
+                content: 'Your payment submission is pending verification. Please ensure all details are correct.',
+                recipient: 'individual',
+                recipientDetails: 'Maria Clara Santos (2021-12345)',
+                sentAt: '2024-08-16T09:15:00',
+                status: 'sent',
+                priority: 'normal',
+                readCount: 1,
+                totalRecipients: 1
+            },
+            {
+                id: '4',
+                type: 'notification',
+                title: 'Enrollment Application Approved',
+                content: 'Your enrollment application for CS301 has been approved. Please proceed with payment.',
+                recipient: 'individual',
+                recipientDetails: 'Carlos Miguel Mendoza (2022-67890)',
+                sentAt: '2024-08-16T11:20:00',
+                status: 'sent',
+                priority: 'normal',
+                readCount: 1,
+                totalRecipients: 1
+            },
+            {
+                id: '5',
+                type: 'announcement',
+                title: 'System Maintenance Notice',
+                content: 'The enrollment system will undergo maintenance on August 20, 2024 from 1:00 AM to 5:00 AM. Please plan accordingly.',
+                recipient: 'all',
+                recipientDetails: 'All Students',
+                sentAt: '2024-08-17T08:00:00',
+                status: 'draft',
+                priority: 'urgent',
+                readCount: 0,
+                totalRecipients: 1263
+            }
+        ];
+
+        let currentEditId = null;
+        let deleteMessageId = null;
+
+        function loadPage() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || currentUser.role !== 'registrar') {
+                window.location.href = 'index.html';
+                return;
+            }
+            document.getElementById('userName').textContent = currentUser.name;
+            renderMessages();
+        }
+
+        function toggleComposeForm() {
+            const modal = document.getElementById('composeModal');
+            modal.classList.toggle('active');
+            if (!modal.classList.contains('active')) {
+                resetForm();
+            }
+        }
+
+        function toggleRecipientDetails() {
+            const recipient = document.getElementById('messageRecipient').value;
+            const group = document.getElementById('recipientDetailsGroup');
+            const label = document.getElementById('recipientDetailsLabel');
+            const input = document.getElementById('recipientDetails');
+            
+            if (recipient !== 'all') {
+                group.style.display = 'block';
+                if (recipient === 'program') {
+                    label.textContent = 'Program';
+                    input.placeholder = 'e.g., BSIT, BSCS';
+                } else if (recipient === 'year') {
+                    label.textContent = 'Year Level';
+                    input.placeholder = 'e.g., 1st Year, 2nd Year';
+                } else if (recipient === 'course') {
+                    label.textContent = 'Course';
+                    input.placeholder = 'e.g., CS101';
+                } else if (recipient === 'individual') {
+                    label.textContent = 'Student';
+                    input.placeholder = 'Student ID or Name';
+                } else {
+                    label.textContent = 'Details';
+                    input.placeholder = 'Enter details';
+                }
+            } else {
+                group.style.display = 'none';
+            }
+        }
+
+        function sendMessage() {
+            const title = document.getElementById('messageTitle').value.trim();
+            const content = document.getElementById('messageContent').value.trim();
+            const type = document.getElementById('messageType').value;
+            const priority = document.getElementById('messagePriority').value;
+            const recipient = document.getElementById('messageRecipient').value;
+            const recipientDetails = recipient === 'all' ? 'All Students' : document.getElementById('recipientDetails').value.trim();
+
+            if (!title || !content) {
+                showToast('Please fill in all required fields', 'error');
+                return;
+            }
+
+            if (recipient !== 'all' && !recipientDetails) {
+                showToast('Please specify recipient details', 'error');
+                return;
+            }
+
+            const message = {
+                id: currentEditId || Date.now().toString(),
+                type,
+                title,
+                content,
+                recipient,
+                recipientDetails,
+                sentAt: new Date().toISOString(),
+                status: 'sent',
+                priority,
+                readCount: 0,
+                totalRecipients: recipient === 'all' ? 1263 : 1
+            };
+
+            if (currentEditId) {
+                const index = messages.findIndex(m => m.id === currentEditId);
+                messages[index] = message;
+                showToast('Message updated successfully', 'success');
+            } else {
+                messages.unshift(message);
+                showToast('Message sent successfully', 'success');
+            }
+
+            saveMessages();
+            renderMessages();
+            toggleComposeForm();
+            resetForm();
+        }
+
+        function saveDraft() {
+            const title = document.getElementById('messageTitle').value.trim();
+            const content = document.getElementById('messageContent').value.trim();
+            const type = document.getElementById('messageType').value;
+            const priority = document.getElementById('messagePriority').value;
+            const recipient = document.getElementById('messageRecipient').value;
+            const recipientDetails = recipient === 'all' ? 'All Students' : document.getElementById('recipientDetails').value.trim();
+
+            if (!title && !content) {
+                showToast('Nothing to save', 'error');
+                return;
+            }
+
+            const draft = {
+                id: currentEditId || Date.now().toString(),
+                type,
+                title: title || 'Untitled Draft',
+                content,
+                recipient,
+                recipientDetails: recipientDetails || 'All Students',
+                sentAt: new Date().toISOString(),
+                status: 'draft',
+                priority,
+                readCount: 0,
+                totalRecipients: recipient === 'all' ? 1263 : 1
+            };
+
+            if (currentEditId) {
+                const index = messages.findIndex(m => m.id === currentEditId);
+                messages[index] = draft;
+            } else {
+                messages.unshift(draft);
+            }
+
+            saveMessages();
+            renderMessages();
+            showToast('Draft saved successfully', 'success');
+            toggleComposeForm();
+            resetForm();
+        }
+
+        function editMessage(id) {
+            const message = messages.find(m => m.id === id);
+            if (!message) return;
+
+            currentEditId = id;
+            document.getElementById('formTitle').textContent = 'Edit Message';
+            document.getElementById('messageType').value = message.type;
+            document.getElementById('messagePriority').value = message.priority;
+            document.getElementById('messageRecipient').value = message.recipient;
+            document.getElementById('messageTitle').value = message.title;
+            document.getElementById('messageContent').value = message.content;
+
+            if (message.recipient !== 'all') {
+                document.getElementById('recipientDetails').value = message.recipientDetails;
+                toggleRecipientDetails();
+            }
+
+            toggleComposeForm();
+        }
+
+        function deleteMessage(id) {
+            deleteMessageId = id;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            deleteMessageId = null;
+        }
+
+        function confirmDelete() {
+            if (deleteMessageId) {
+                messages = messages.filter(m => m.id !== deleteMessageId);
+                saveMessages();
+                renderMessages();
+                showToast('Message deleted successfully', 'success');
+                closeDeleteModal();
+            }
+        }
+
+        function resetForm() {
+            currentEditId = null;
+            document.getElementById('formTitle').textContent = 'Compose Message';
+            document.getElementById('messageType').value = 'announcement';
+            document.getElementById('messagePriority').value = 'normal';
+            document.getElementById('messageRecipient').value = 'all';
+            document.getElementById('messageTitle').value = '';
+            document.getElementById('messageContent').value = '';
+            document.getElementById('recipientDetails').value = '';
+            document.getElementById('recipientDetailsGroup').style.display = 'none';
+        }
+
+        function switchTab(tabName) {
+            const triggers = document.querySelectorAll('.tab-trigger');
+            triggers.forEach(trigger => trigger.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+
+            renderMessages();
+        }
+
+        function renderMessages() {
+            const activeTab = document.querySelector('.tab-trigger.active').textContent.toLowerCase();
+            let filteredMessages = messages;
+
+            if (activeTab === 'announcements') {
+                filteredMessages = messages.filter(m => m.type === 'announcement' && m.status === 'sent');
+            } else if (activeTab === 'messages') {
+                filteredMessages = messages.filter(m => (m.type === 'message' || m.type === 'notification') && m.status === 'sent');
+            } else if (activeTab === 'drafts') {
+                filteredMessages = messages.filter(m => m.status === 'draft');
+            }
+
+            const tabId = activeTab === 'announcements' ? 'announcements-tab' : 
+                          activeTab === 'messages' ? 'messages-tab' : 'drafts-tab';
+            const container = document.getElementById(tabId);
+
+            if (filteredMessages.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 3rem; color: #6b7280;">No messages found</div>';
+                return;
+            }
+
+            container.innerHTML = filteredMessages.map(message => `
+                <div class="message-card">
+                    <div class="message-left">
+                        <div class="message-title-row">
+                            <span class="message-title">${message.title}</span>
+                            <span class="badge badge-${message.priority}">${message.priority}</span>
+                            <span class="badge badge-${message.status}">${message.status}</span>
+                        </div>
+                        <div class="message-meta">
+                            To: ${message.recipientDetails} • ${formatDate(message.sentAt)}
+                        </div>
+                        <div class="message-content">${message.content}</div>
+                    </div>
+                    <div class="message-right">
+                        ${message.status === 'sent' ? `
+                            <div class="read-count">
+                                <span class="count">${message.readCount}/${message.totalRecipients}</span>
+                                <span>read</span>
+                            </div>
+                        ` : ''}
+                        <div class="message-actions">
+                            <button class="btn-icon" onclick="editMessage('${message.id}')" title="Edit">👁️</button>
+                            <button class="btn-icon" onclick="deleteMessage('${message.id}')" title="Delete">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterMessages() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const messageCards = document.querySelectorAll('.message-card');
+
+            messageCards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'flex' : 'none';
+            });
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                month: 'numeric', 
+                day: 'numeric', 
+                year: 'numeric' 
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toast.className = `toast ${type} active`;
+            toastMessage.textContent = message;
+            toastIcon.textContent = type === 'success' ? '✓' : '✕';
+
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        function saveMessages() {
+            localStorage.setItem('registrarMessages', JSON.stringify(messages));
+        }
+
+        function loadMessages() {
+            const saved = localStorage.getItem('registrarMessages');
+            if (saved) {
+                messages = JSON.parse(saved);
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Close modals on overlay click
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-overlay')) {
+                e.target.classList.remove('active');
+                if (e.target.id === 'composeModal') {
+                    resetForm();
+                } else if (e.target.id === 'deleteModal') {
+                    deleteMessageId = null;
+                }
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadMessages();
+            loadPage();
+        });
+    </script>
+</body>
+</html>

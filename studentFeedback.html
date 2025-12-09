@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Feedback & Support</title>
+<style>
+/* --- Dashboard Global Styles --- */
+* { margin:0; padding:0; box-sizing:border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;}
+body { background:#f9fafb; display:flex; min-height:100vh; }
+
+/* --- Sidebar --- */
+.sidebar { 
+  width:260px; background:#2563eb; color:white; display:flex; flex-direction:column; padding:2rem 0; position:fixed; height:100vh; left:0; top:0;
+}
+.sidebar-logo { padding:0 1.5rem; margin-bottom:2rem; display:flex; align-items:center; gap:0.75rem; }
+.sidebar-logo-icon { width:40px; height:40px; background:rgba(255,255,255,0.2); border-radius:0.5rem; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.125rem;}
+.sidebar-logo-text { font-size:0.875rem; font-weight:600; }
+.sidebar a { color:white; text-decoration:none; padding:0.875rem 1.5rem; display:flex; align-items:center; gap:0.75rem; transition:background 0.2s; font-size:0.9375rem; }
+.sidebar a:hover { background: rgba(255,255,255,0.1); }
+.sidebar .active { background: rgba(255,255,255,0.2); font-weight:500; }
+.sidebar a::before { font-size:1.125rem; width:20px; }
+.sidebar a.dashboard::before { content:"🔲"; }
+.sidebar a.browse::before { content:"📖"; }
+.sidebar a.enrollment::before { content:"📅"; }
+.sidebar a.payments::before { content:"💳"; }
+.sidebar a.profile::before { content:"👤"; }
+.sidebar a.documents::before { content:"📄"; }
+.sidebar a.feedback::before { content:"💬"; }
+
+/* --- Main Content --- */
+.main { flex:1; margin-left:260px; display:flex; flex-direction:column; background:#2563eb; }
+
+/* --- Header --- */
+.header { background:#2563eb; color:white; padding:1.5rem 2rem; display:flex; justify-content:space-between; align-items:center; }
+.header-left { display:flex; align-items:center; gap:1rem; }
+.logo { width:60px; height:60px; background:rgba(255,255,255,0.2); border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.5rem; }
+.header-title h1 { font-size:1.5rem; font-weight:600; margin-bottom:0.25rem; }
+.header-title p { font-size:0.9375rem; opacity:0.9; }
+.header-right { display:flex; align-items:center; gap:1rem; }
+.user-info { text-align:right; }
+.user-name { font-weight:600; font-size:0.9375rem; }
+.user-role { display:inline-block; background:rgba(255,255,255,0.2); padding:0.125rem 0.5rem; border-radius:0.25rem; font-size:0.75rem; margin-top:0.25rem; }
+.btn-logout { background:rgba(255,255,255,0.2); border:none; color:white; padding:0.625rem 1.25rem; border-radius:0.375rem; cursor:pointer; font-size:0.875rem; font-weight:500; transition:all 0.2s; }
+.btn-logout:hover { background:rgba(255,255,255,0.3); }
+
+/* --- Content Area --- */
+.content-area { background:#f9fafb; flex:1; padding:2rem; border-radius:1.5rem 1.5rem 0 0; margin-top:-1rem; }
+
+.page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; }
+.page-header h1 { font-size:1.75rem; color:#111827; font-weight:700; margin-bottom:0.5rem; }
+.page-header p { color:#6b7280; font-size:0.9375rem; }
+
+/* --- Cards & Feedback Page Styles --- */
+.card{background:white;border-radius:0.75rem;box-shadow:0 1px 3px rgba(0,0,0,0.1);margin-bottom:1.5rem;overflow:hidden;transition:all 0.2s;}
+.card:hover{box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+.card-header{padding:1.5rem;border-bottom:1px solid #e5e7eb;}
+.card-title{font-weight:700;font-size:1.25rem;color:#111827;margin-bottom:0.375rem;}
+.card-description{font-size:0.875rem;color:#6b7280;}
+.card-content{padding:1.5rem;display:flex;flex-direction:column;gap:0.75rem;}
+
+button{cursor:pointer;border:none;border-radius:0.5rem;padding:0.625rem 1.25rem;font-weight:600;transition:all 0.2s;font-size:0.875rem;}
+button.bg-blue{background:#2563eb;color:white;}
+button.bg-blue:hover{background:#1e40af;transform:translateY(-1px);box-shadow:0 4px 8px rgba(37,99,235,0.3);}
+button.bg-outline{background:white;border:2px solid #e5e7eb;color:#374151;}
+button.bg-outline:hover{border-color:#2563eb;background:#eff6ff;}
+button:disabled{opacity:0.5;cursor:not-allowed;}
+
+.badge{display:inline-block;padding:0.375rem 0.75rem;border-radius:0.375rem;font-size:0.75rem;font-weight:600;}
+.badge-open{background:#dbeafe;color:#1e40af;}
+.badge-inprogress{background:#fef3c7;color:#92400e;}
+.badge-resolved{background:#d1fae5;color:#065f46;}
+.badge-closed{background:#e5e7eb;color:#374151;}
+
+input, select, textarea{padding:0.75rem 1rem;border-radius:0.5rem;border:2px solid #e5e7eb;font-size:0.9375rem;width:100%;transition:all 0.2s;}
+input:focus, select:focus, textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,0.1);}
+
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px);}
+.modal-content{background:white;padding:2rem;border-radius:1rem;max-width:500px;width:90%;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 20px 60px rgba(0,0,0,0.3);}
+.modal-content h2{margin-bottom:0.5rem;font-size:1.5rem;font-weight:700;color:#111827;}
+.modal-content > p{margin-bottom:1.5rem;}
+.modal-content button.close-btn{position:absolute;top:1rem;right:1rem;background:#ef4444;color:white;border:none;border-radius:0.375rem;width:32px;height:32px;font-weight:bold;font-size:1.25rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;}
+.modal-content button.close-btn:hover{background:#dc2626;}
+
+.form-group{margin-bottom:1.25rem;}
+.form-group label{display:block;margin-bottom:0.5rem;font-weight:600;color:#374151;font-size:0.875rem;}
+
+.tabs{display:flex;gap:0.75rem;margin-bottom:1.5rem;}
+.tab-trigger{padding:0.75rem 1.5rem;cursor:pointer;border-radius:0.5rem;border:2px solid transparent;background:white;color:#6b7280;font-weight:500;transition:all 0.2s;}
+.tab-trigger:hover{background:#f3f4f6;}
+.tab-trigger.active{background:#2563eb;color:white;box-shadow:0 4px 12px rgba(37,99,235,0.3);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+.star{font-size:1.5rem;cursor:pointer;color:#d1d5db;transition:all 0.2s;}
+.star:hover{transform:scale(1.1);}
+.star.filled{color:#facc15;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-bottom:2rem;}
+.stat-card{background:white;padding:1.5rem;border-radius:0.75rem;box-shadow:0 1px 3px rgba(0,0,0,0.1);transition:all 0.2s;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+.stat-card .flex{display:flex;justify-content:space-between;align-items:center;}
+.stat-icon{font-size:2rem;opacity:0.8;}
+
+.flex{display:flex;}
+.items-center{align-items:center;}
+.justify-between{justify-content:space-between;}
+.gap-1{gap:0.25rem;}
+.gap-2{gap:0.5rem;}
+.space-y-4 > * + *{margin-top:1rem;}
+.text-sm{font-size:0.875rem;}
+.font-semibold{font-weight:600;}
+.font-bold{font-weight:700;}
+.text-muted{color:#6b7280;}
+.text-green{color:#16a34a;}
+.text-blue{color:#2563eb;}
+.text-yellow{color:#f59e0b;}
+.text-gray{color:#374151;}
+
+/* Quick Feedback Course Cards */
+.course-card { border:2px solid #e5e7eb; border-radius:0.75rem; padding:1.25rem; display:flex; flex-direction:column; gap:0.5rem; margin-bottom:1rem; transition:all 0.2s; background:white;}
+.course-card:hover{border-color:#2563eb;box-shadow:0 2px 8px rgba(37,99,235,0.1);}
+.course-card p { margin:0; }
+.course-card strong{color:#111827;font-size:1rem;}
+
+/* Course Feedback Items */
+.course-feedback-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:1rem;
+  border:1px solid #e5e7eb;
+  border-radius:0.5rem;
+  transition:all 0.2s;
+}
+.course-feedback-item:hover{
+  border-color:#2563eb;
+  background:#f8faff;
+}
+.course-name{
+  font-weight:600;
+  color:#111827;
+  margin-bottom:0.25rem;
+  font-size:0.9375rem;
+}
+.course-instructor{
+  font-size:0.875rem;
+  color:#6b7280;
+}
+
+/* System Feedback Buttons */
+.system-feedback-btn{
+  width:100%;
+  background:white;
+  border:1px solid #e5e7eb;
+  border-radius:0.5rem;
+  padding:1rem;
+  display:flex;
+  align-items:center;
+  gap:0.75rem;
+  cursor:pointer;
+  transition:all 0.2s;
+  font-size:0.9375rem;
+  color:#374151;
+  font-weight:500;
+}
+.system-feedback-btn:hover{
+  border-color:#2563eb;
+  background:#f8faff;
+  transform:translateY(-1px);
+  box-shadow:0 2px 8px rgba(37,99,235,0.1);
+}
+.feedback-icon{
+  font-size:1.5rem;
+}
+.feedback-text{
+  flex:1;
+  text-align:left;
+}
+
+/* Feedback History Response */
+.response { margin-top:1rem; background:#f3f4f6; border-left:3px solid #2563eb; border-radius:0.5rem; padding:1rem; }
+.responder { font-weight:600; margin-bottom:0.5rem; color:#111827; }
+.response-date{font-size:0.75rem;color:#6b7280;margin-top:0.5rem;}
+
+.feedback-item{background:white;border-radius:0.75rem;padding:1.25rem;box-shadow:0 1px 3px rgba(0,0,0,0.1);margin-bottom:1rem;transition:all 0.2s;}
+.feedback-item:hover{box-shadow:0 4px 12px rgba(0,0,0,0.1);transform:translateY(-2px);}
+
+.empty-state{text-align:center;padding:3rem 1rem;color:#9ca3af;}
+.empty-icon{font-size:3.5rem;margin-bottom:1rem;opacity:0.5;}
+
+/* Toast */
+.toast{position:fixed;bottom:2rem;right:2rem;background:linear-gradient(135deg,#10b981,#059669);color:white;padding:1rem 1.5rem;border-radius:0.75rem;box-shadow:0 8px 24px rgba(16,185,129,0.4);font-weight:600;z-index:2000;opacity:0;transform:translateX(100%);transition:all 0.3s ease;}
+.toast.show{opacity:1;transform:translateX(0);}
+
+@media (max-width:1024px){
+  .sidebar{width:100%;height:auto;position:relative;flex-direction:row;padding:1rem;overflow-x:auto;}
+  .sidebar-logo{display:none;}
+  .sidebar a{padding:0.75rem 1rem;font-size:0.875rem;}
+  .main{margin-left:0;}
+  .header{padding:1rem;}
+  .logo{width:50px;height:50px;font-size:1.25rem;}
+  .header-title h1{font-size:1.25rem;}
+  .content-area{padding:1rem;}
+  .page-header{flex-direction:column;align-items:flex-start;gap:1rem;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+}
+
+@media (max-width:640px){
+  .stats-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">UC</div>
+    <div class="sidebar-logo-text">University<br>of Cebu</div>
+  </div>
+  <a href="studentDashboard.html" class="dashboard">Dashboard</a>
+  <a href="course-catalog.html" class="browse">Browse Courses</a>
+  <a href="my-enrollment.html" class="enrollment">My Enrollment</a>
+  <a href="studentPayment.html" class="payments">Payments</a>
+  <a href="studentProfile.html" class="profile">Profile</a>
+  <a href="studentDocuments.html" class="documents">Documents</a>
+  <a href="#" class="feedback active">Feedback</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">UC</div>
+      <div class="header-title">
+        <h1>UC Feedback & Support</h1>
+        <p>University of Cebu</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="user-info">
+        <div class="user-name" id="userName">Loading...</div>
+        <div class="user-role" id="userRole">Student</div>
+      </div>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="page-header">
+      <div>
+        <h1>💬 Feedback & Support</h1>
+        <p class="text-muted">Share your feedback and get support for any issues</p>
+      </div>
+      <button class="bg-blue" onclick="openFeedbackModal()">+ Submit Feedback</button>
+    </div>
+
+    <!-- Feedback Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="flex">
+          <div>
+            <p class="text-sm text-muted">Total Feedback</p>
+            <p class="font-bold" style="font-size:1.75rem;color:#111827;" id="total-feedback">0</p>
+          </div>
+          <div class="stat-icon">📝</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="flex">
+          <div>
+            <p class="text-sm text-muted">Open Issues</p>
+            <p class="font-bold" style="font-size:1.75rem;color:#f59e0b;" id="open-feedback">0</p>
+          </div>
+          <div class="stat-icon">⏰</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="flex">
+          <div>
+            <p class="text-sm text-muted">Resolved</p>
+            <p class="font-bold" style="font-size:1.75rem;color:#10b981;" id="resolved-feedback">2</p>
+          </div>
+          <div class="stat-icon">✅</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="flex">
+          <div>
+            <p class="text-sm text-muted">Avg. Rating</p>
+            <p class="font-bold" style="font-size:1.75rem;color:#111827;" id="avg-rating">N/A</p>
+          </div>
+          <div class="stat-icon">⭐</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab-trigger active" data-tab="my-feedback" onclick="switchTab('my-feedback')">📋 My Feedback</div>
+      <div class="tab-trigger" data-tab="quick-feedback" onclick="switchTab('quick-feedback')">⚡ Quick Feedback</div>
+    </div>
+
+    <!-- Tab Contents -->
+    <div id="my-feedback" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Feedback History</div>
+          <div class="card-description">Track your submitted feedback and responses</div>
+        </div>
+        <div class="card-content">
+          <div id="feedback-history">
+            <!-- Existing resolved feedback -->
+            <div class="feedback-item">
+              <div class="flex justify-between items-center" style="margin-bottom:0.75rem;">
+                <div class="font-semibold" style="font-size:1rem;color:#111827;">CS301 Course Feedback</div>
+                <div class="badge badge-resolved">✓ Resolved</div>
+              </div>
+              <p class="text-sm text-muted" style="margin-bottom:0.5rem;">11/12/2025 • course</p>
+              <p class="text-sm">The course material is excellent but the lab sessions could be longer.</p>
+              <div class="response">
+                <div class="responder">Response from John Dela Cruz:</div>
+                <p class="text-sm">Thank you for your feedback. We will consider extending lab sessions for the next semester.</p>
+                <div class="response-date">Resolved on 2024-01-12</div>
+              </div>
+            </div>
+
+            <div class="feedback-item">
+              <div class="flex justify-between items-center" style="margin-bottom:0.75rem;">
+                <div class="font-semibold" style="font-size:1rem;color:#111827;">CS302 Database Systems</div>
+                <div class="badge badge-resolved">✓ Resolved</div>
+              </div>
+              <p class="text-sm text-muted" style="margin-bottom:0.5rem;">10/15/2025 • course</p>
+              <p class="text-sm">The lectures are clear but more practice exercises would help.</p>
+              <div class="response">
+                <div class="responder">Response from Dr. Reyes:</div>
+                <p class="text-sm">We'll include more exercises in the next semester. Thank you!</p>
+                <div class="response-date">Resolved on 2024-02-07</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="quick-feedback" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Course Feedback</div>
+          <div class="card-description">Rate and provide feedback on your current courses</div>
+        </div>
+        <div class="card-content" style="gap:1rem;">
+          <div class="course-feedback-item">
+            <div>
+              <p class="course-name">CS301 - Data Structures and Algorithms</p>
+              <p class="course-instructor">Prof. Garcia</p>
+            </div>
+            <button class="bg-outline" onclick="quickFeedback('course','CS301 Feedback')">Give Feedback</button>
+          </div>
+          <div class="course-feedback-item">
+            <div>
+              <p class="course-name">CS302 - Database Management Systems</p>
+              <p class="course-instructor">Dr. Reyes</p>
+            </div>
+            <button class="bg-outline" onclick="quickFeedback('course','CS302 Feedback')">Give Feedback</button>
+          </div>
+          <div class="course-feedback-item">
+            <div>
+              <p class="course-name">MATH301 - Discrete Mathematics</p>
+              <p class="course-instructor">Prof. Torres</p>
+            </div>
+            <button class="bg-outline" onclick="quickFeedback('course','MATH301 Feedback')">Give Feedback</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">System Feedback</div>
+          <div class="card-description">Help us improve the enrollment system</div>
+        </div>
+        <div class="card-content" style="gap:0.75rem;">
+          <button class="system-feedback-btn" onclick="quickFeedback('system','Report System Issue')">
+            <span class="feedback-icon">⚠️</span>
+            <span class="feedback-text">Report System Issue</span>
+          </button>
+          <button class="system-feedback-btn" onclick="quickFeedback('system','Suggest Improvement')">
+            <span class="feedback-icon">⚙️</span>
+            <span class="feedback-text">Suggest Improvement</span>
+          </button>
+          <button class="system-feedback-btn" onclick="quickFeedback('general','General Feedback')">
+            <span class="feedback-icon">💬</span>
+            <span class="feedback-text">General Feedback</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" class="modal">
+      <div class="modal-content">
+        <button class="close-btn" onclick="closeFeedbackModal()">×</button>
+        <h2>Submit Feedback</h2>
+        <p class="text-sm text-muted">Help us improve by sharing your feedback or reporting issues</p>
+        <div>
+          <div class="form-group">
+            <label for="feedback-type">Feedback Type *</label>
+            <select id="feedback-type">
+              <option value="">Select feedback type</option>
+              <option value="course">Course Feedback</option>
+              <option value="instructor">Instructor Feedback</option>
+              <option value="system">System Issue</option>
+              <option value="general">General Feedback</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="feedback-subject">Subject *</label>
+            <input type="text" id="feedback-subject" placeholder="Brief description" />
+          </div>
+          <div class="form-group">
+            <label for="feedback-message">Message *</label>
+            <textarea id="feedback-message" placeholder="Provide detailed feedback..." rows="4"></textarea>
+          </div>
+          <div id="rating-container" class="form-group" style="display:none;">
+            <label>Rating (Optional)</label>
+            <div id="stars" class="flex gap-1">
+              <span class="star" data-value="1">&#9733;</span>
+              <span class="star" data-value="2">&#9733;</span>
+              <span class="star" data-value="3">&#9733;</span>
+              <span class="star" data-value="4">&#9733;</span>
+              <span class="star" data-value="5">&#9733;</span>
+            </div>
+          </div>
+          <button class="bg-blue" style="width:100%;" onclick="submitFeedback()">Submit Feedback</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const currentUser = { name:'Maria Santos', role:'Student' };
+document.getElementById('userName').textContent = currentUser.name;
+document.getElementById('userRole').textContent = currentUser.role;
+
+let rating = 0;
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = `✓ ${msg}`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function openFeedbackModal(){ 
+  document.getElementById('feedback-modal').style.display='flex'; 
+  updateRatingVisibility(); 
+}
+function closeFeedbackModal(){ 
+  document.getElementById('feedback-modal').style.display='none'; 
+}
+
+document.getElementById('feedback-type').addEventListener('change', updateRatingVisibility);
+
+function updateRatingVisibility() {
+  const type = document.getElementById('feedback-type').value;
+  const ratingContainer = document.getElementById('rating-container');
+  if (type === 'course' || type === 'instructor') {
+    ratingContainer.style.display = 'block';
+  } else {
+    ratingContainer.style.display = 'none';
+  }
+}
+
+// ⭐ Star rating
+document.querySelectorAll('.star').forEach(star => {
+  star.addEventListener('click', function () {
+    rating = this.getAttribute('data-value');
+    document.querySelectorAll('.star').forEach(s => s.classList.remove('filled'));
+    for (let i = 0; i < rating; i++) {
+      document.querySelectorAll('.star')[i].classList.add('filled');
+    }
+  });
+});
+
+// 📨 Submit Feedback
+function submitFeedback() {
+  const type = document.getElementById('feedback-type').value;
+  const subject = document.getElementById('feedback-subject').value.trim();
+  const message = document.getElementById('feedback-message').value.trim();
+
+  if (!type || !subject || !message) {
+    alert('Please complete all required fields before submitting.');
+    return;
+  }
+
+  const newFeedback = {
+    type,
+    subject,
+    message,
+    rating: rating || 'N/A',
+    date: new Date().toLocaleDateString(),
+    status: 'Open'
+  };
+
+  // Add to feedback history
+  const historyContainer = document.getElementById('feedback-history');
+  const feedbackItem = document.createElement('div');
+  feedbackItem.className = 'feedback-item';
+  feedbackItem.innerHTML = `
+    <div class="flex justify-between items-center" style="margin-bottom:0.75rem;">
+      <div class="font-semibold" style="font-size:1rem;color:#111827;">${subject}</div>
+      <div class="badge badge-open">⏰ ${status}</div>
+    </div>
+    <p class="text-sm text-muted" style="margin-bottom:0.5rem;">${newFeedback.date} • ${type}</p>
+    <p class="text-sm">${message}</p>
+    ${rating !== 'N/A' ? `<div class="text-yellow" style="margin-top:0.5rem;">Rating: ${'⭐'.repeat(rating)}</div>` : ''}
+  `;
+  
+  // Add to the end of history (before existing items)
+  historyContainer.appendChild(feedbackItem);
+
+  updateFeedbackStats();
+
+  // Reset modal
+  document.getElementById('feedback-type').value = '';
+  document.getElementById('feedback-subject').value = '';
+  document.getElementById('feedback-message').value = '';
+  document.querySelectorAll('.star').forEach(s => s.classList.remove('filled'));
+  rating = 0;
+
+  closeFeedbackModal();
+  showToast('Feedback submitted successfully!');
+}
+
+// 📊 Update stats
+function updateFeedbackStats() {
+  const allFeedback = document.querySelectorAll('#feedback-history .feedback-item');
+  const openFeedback = document.querySelectorAll('#feedback-history .badge-open').length;
+  const resolvedFeedback = document.querySelectorAll('#feedback-history .badge-resolved').length;
+  
+  document.getElementById('total-feedback').textContent = allFeedback.length;
+  document.getElementById('open-feedback').textContent = openFeedback;
+  document.getElementById('resolved-feedback').textContent = resolvedFeedback;
+}
+
+// ⚡ Quick feedback shortcut
+function quickFeedback(type, subject) {
+  openFeedbackModal();
+  document.getElementById('feedback-type').value = type;
+  document.getElementById('feedback-subject').value = subject;
+  updateRatingVisibility();
+}
+
+// 🧭 Tab switching
+function switchTab(tab) {
+  document.querySelectorAll('.tab-trigger').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById(tab).classList.add('active');
+}
+
+// 🚪 Logout
+function logout() {
+  window.location.href = 'index.html';
+}
+
+// Initialize
+updateFeedbackStats();
+</script>
+</body>
+</html>

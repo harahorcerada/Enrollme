@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UC Student Payments</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f9fafb; display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar { 
+  width: 260px; 
+  background: #2563eb; 
+  color: white; 
+  display: flex; 
+  flex-direction: column; 
+  padding: 2rem 0;
+  position: fixed;
+  height: 100vh;
+  left: 0;
+  top: 0;
+}
+.sidebar-logo {
+  padding: 0 1.5rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.sidebar-logo-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.125rem;
+}
+.sidebar-logo-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sidebar a { 
+  color: white; 
+  text-decoration: none; 
+  padding: 0.875rem 1.5rem; 
+  margin: 0;
+  display: flex; 
+  align-items: center; 
+  gap: 0.75rem; 
+  transition: background 0.2s;
+  font-size: 0.9375rem;
+}
+.sidebar a:hover { background: rgba(255,255,255,0.1); }
+.sidebar .active { background: rgba(255,255,255,0.2); font-weight: 500; }
+.sidebar a::before { font-size: 1.125rem; width: 20px; }
+.sidebar a.dashboard::before { content: "🔲"; }
+.sidebar a.browse::before { content: "📖"; }
+.sidebar a.enrollment::before { content: "📅"; }
+.sidebar a.payments::before { content: "💳"; }
+.sidebar a.profile::before { content: "👤"; }
+.sidebar a.documents::before { content: "📄"; }
+.sidebar a.feedback::before { content: "💬"; }
+
+/* Main Content */
+.main { 
+  flex: 1; 
+  margin-left: 260px;
+  display: flex; 
+  flex-direction: column;
+  background: #2563eb;
+}
+
+/* Header */
+.header { 
+  background: #2563eb; 
+  color: white; 
+  padding: 1.5rem 2rem; 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center;
+}
+.header-left { 
+  display: flex; 
+  align-items: center; 
+  gap: 1rem; 
+}
+.logo { 
+  width: 60px; 
+  height: 60px; 
+  background: rgba(255,255,255,0.2); 
+  border-radius: 50%; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  font-weight: bold; 
+  font-size: 1.5rem; 
+}
+.header-title h1 { 
+  font-size: 1.5rem; 
+  font-weight: 600; 
+  margin-bottom: 0.25rem;
+}
+.header-title p { 
+  font-size: 0.9375rem; 
+  opacity: 0.9; 
+}
+.header-right { 
+  display: flex; 
+  align-items: center; 
+  gap: 1rem; 
+}
+.user-info { 
+  text-align: right; 
+}
+.user-name { 
+  font-weight: 600; 
+  font-size: 0.9375rem; 
+}
+.user-role { 
+  display: inline-block; 
+  background: rgba(255,255,255,0.2); 
+  padding: 0.125rem 0.5rem; 
+  border-radius: 0.25rem; 
+  font-size: 0.75rem; 
+  margin-top: 0.25rem; 
+}
+.btn-logout { 
+  background: rgba(255,255,255,0.2); 
+  border: none; 
+  color: white; 
+  padding: 0.625rem 1.25rem; 
+  border-radius: 0.375rem; 
+  cursor: pointer; 
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.btn-logout:hover { background: rgba(255,255,255,0.3); }
+
+/* Content Area */
+.content-area {
+  background: #f9fafb;
+  flex: 1;
+  padding: 2rem;
+  border-radius: 1.5rem 1.5rem 0 0;
+  margin-top: -1rem;
+}
+
+/* Page Title */
+.page-title { 
+  margin-bottom: 2rem; 
+}
+.page-title h2 { 
+  font-size: 1.75rem; 
+  color: #111827; 
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+.page-title p { 
+  color: #6b7280; 
+  font-size: 0.9375rem; 
+}
+
+/* Summary Cards */
+.summary-grid { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); 
+  gap: 1.25rem; 
+  margin-bottom: 2rem; 
+}
+.summary-card { 
+  background: white; 
+  border-radius: 0.75rem; 
+  padding: 1.5rem; 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1); 
+  transition: all 0.2s;
+}
+.summary-card:hover { 
+  transform: translateY(-2px); 
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+}
+.summary-info h3 { 
+  font-size: 0.875rem; 
+  color: #6b7280; 
+  font-weight: 500;
+  margin-bottom: 0.375rem;
+}
+.summary-info p { 
+  font-size: 1.75rem; 
+  font-weight: 700; 
+}
+.summary-icon { 
+  font-size: 2.5rem; 
+  opacity: 0.8;
+}
+
+/* Tabs */
+.tabs { 
+  display: flex; 
+  gap: 0.75rem; 
+  margin-bottom: 1.5rem; 
+  flex-wrap: wrap;
+}
+.tab { 
+  background: white; 
+  color: #6b7280; 
+  padding: 0.75rem 1.5rem; 
+  border-radius: 0.5rem; 
+  cursor: pointer; 
+  font-size: 0.9375rem; 
+  transition: all 0.2s;
+  border: 2px solid transparent;
+  font-weight: 500;
+}
+.tab:hover {
+  background: #f3f4f6;
+}
+.tab.active { 
+  background: #2563eb;
+  color: white;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+/* Payments List */
+.payments-list { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 1rem; 
+}
+.payment-item { 
+  background: white; 
+  padding: 1.5rem; 
+  border-radius: 0.75rem; 
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1); 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  transition: all 0.2s;
+  border: 2px solid transparent;
+}
+.payment-item:hover { 
+  transform: translateY(-2px); 
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-color: #2563eb;
+}
+.payment-info h4 { 
+  font-size: 1rem; 
+  font-weight: 700; 
+  margin-bottom: 0.375rem;
+  color: #111827;
+}
+.payment-info p { 
+  font-size: 0.875rem; 
+  color: #6b7280; 
+}
+.payment-right {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.payment-amount { 
+  font-weight: 700; 
+  font-size: 1.25rem;
+  color: #111827;
+}
+.btn-pay { 
+  background: #2563eb; 
+  color: white; 
+  border: none; 
+  padding: 0.625rem 1.5rem; 
+  border-radius: 0.5rem; 
+  cursor: pointer; 
+  transition: all 0.2s;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.btn-pay:hover { 
+  background: #1e40af;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+}
+.status-badge {
+  padding: 0.375rem 0.875rem;
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: #d1fae5;
+  color: #065f46;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #9ca3af;
+}
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+.empty-state h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: #6b7280;
+}
+.empty-state p {
+  font-size: 0.875rem;
+}
+
+/* Modal */
+.modal { 
+  position: fixed; 
+  top: 0; 
+  left: 0; 
+  width: 100%; 
+  height: 100%; 
+  background: rgba(0,0,0,0.6); 
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  visibility: hidden; 
+  opacity: 0; 
+  transition: all 0.3s;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+.modal.active { 
+  visibility: visible; 
+  opacity: 1; 
+}
+.modal-content { 
+  background: white; 
+  padding: 2rem; 
+  border-radius: 1rem; 
+  width: 100%; 
+  max-width: 440px; 
+  position: relative; 
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal-content h3 { 
+  margin-bottom: 1.5rem; 
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: #111827;
+}
+.modal-content label { 
+  display: block; 
+  margin-bottom: 0.5rem; 
+  font-size: 0.875rem; 
+  color: #374151;
+  font-weight: 600;
+}
+.modal-content input, .modal-content select { 
+  width: 100%; 
+  padding: 0.75rem 1rem; 
+  margin-bottom: 1.25rem; 
+  border: 2px solid #e5e7eb; 
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+  transition: all 0.2s;
+}
+.modal-content input:focus, .modal-content select:focus { 
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+.modal-content button { 
+  width: 100%; 
+  padding: 0.875rem; 
+  background: #2563eb; 
+  color: white; 
+  border: none; 
+  border-radius: 0.5rem; 
+  cursor: pointer; 
+  font-weight: 700;
+  font-size: 1rem;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+}
+.modal-content button:hover { 
+  background: #1e40af;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+.close-modal { 
+  position: absolute; 
+  top: 1rem; 
+  right: 1rem; 
+  font-size: 1.75rem; 
+  cursor: pointer; 
+  color: #9ca3af;
+  transition: all 0.2s;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+}
+.close-modal:hover {
+  color: #111827;
+  background: #f3f4f6;
+}
+
+.hidden { display: none; }
+
+/* Success Popup */
+.success-popup { 
+  position: fixed; 
+  top: 2rem; 
+  right: 2rem; 
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white; 
+  padding: 1rem 1.5rem; 
+  border-radius: 0.75rem; 
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+  display: none; 
+  font-weight: 600;
+  z-index: 2000;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    flex-direction: row;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  .sidebar-logo { display: none; }
+  .sidebar a { padding: 0.75rem 1rem; font-size: 0.875rem; }
+  .main { margin-left: 0; }
+  .header { padding: 1rem; }
+  .logo { width: 50px; height: 50px; font-size: 1.25rem; }
+  .header-title h1 { font-size: 1.25rem; }
+  .content-area { padding: 1rem; }
+  .summary-grid { grid-template-columns: 1fr; }
+  .payment-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .payment-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">UC</div>
+    <div class="sidebar-logo-text">University<br>of Cebu</div>
+  </div>
+  <a href="studentDashboard.html" class="dashboard">Dashboard</a>
+  <a href="course-catalog.html" class="browse">Browse Courses</a>
+  <a href="my-enrollment.html" class="enrollment">My Enrollment</a>
+  <a href="studentPayment.html" class="payments active">Payments</a>
+  <a href="studentProfile.html" class="profile">Profile</a>
+  <a href="studentDocuments.html" class="documents">Documents</a>
+  <a href="studentFeedback.html" class="feedback">Feedback</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">UC</div>
+      <div class="header-title">
+        <h1>Payments</h1>
+        <p>University of Cebu</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="user-info">
+        <div class="user-name">Maria Santos</div>
+        <div class="user-role">Student</div>
+      </div>
+      <button class="btn-logout" onclick="window.location.href='index.html'">Logout</button>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="page-title">
+      <h2>💰 Payment Center</h2>
+      <p>Manage your course payments and view transaction history</p>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-info">
+          <h3>Total Paid</h3>
+          <p id="totalPaid" style="color: #10b981;">₱2,500</p>
+        </div>
+        <div class="summary-icon">✅</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-info">
+          <h3>Pending Payments</h3>
+          <p id="totalPending" style="color: #f59e0b;">₱4,300</p>
+        </div>
+        <div class="summary-icon">⏰</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-info">
+          <h3>Total Transactions</h3>
+          <p id="transactionsCount" style="color: #2563eb;">2</p>
+        </div>
+        <div class="summary-icon">📊</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('pending')">
+        ⏳ Pending Payments
+      </div>
+      <div class="tab" onclick="switchTab('history')">
+        📜 Payment History
+      </div>
+    </div>
+
+    <div class="payments-list" id="paymentsList">
+      <!-- Payments will be dynamically loaded -->
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal" id="paymentModal">
+  <div class="modal-content">
+    <span class="close-modal" onclick="closeModal()">&times;</span>
+    <h3>💳 Make Payment</h3>
+    <form id="paymentForm">
+      <label>Course</label>
+      <input type="text" id="courseName" readonly>
+      
+      <label>Amount</label>
+      <input type="text" id="courseAmount" readonly>
+      
+      <label>Payment Method</label>
+      <select id="paymentMode" required onchange="updateFormFields()">
+        <option value="" disabled selected>Select payment method</option>
+        <option value="Card">💳 Credit/Debit Card</option>
+        <option value="GCash">📱 GCash</option>
+        <option value="PayPal">🅿️ PayPal</option>
+        <option value="Bank">🏦 Bank Transfer</option>
+      </select>
+
+      <!-- Dynamic Fields -->
+      <div id="cardFields" class="hidden">
+        <label>Card Number</label>
+        <input type="text" placeholder="1234 5678 9012 3456" maxlength="19">
+        <label>Card Expiry</label>
+        <input type="text" placeholder="MM/YY" maxlength="5">
+        <label>CVV</label>
+        <input type="text" placeholder="123" maxlength="4">
+      </div>
+
+      <div id="gcashFields" class="hidden">
+        <label>GCash Number</label>
+        <input type="text" placeholder="09XXXXXXXXX" maxlength="11">
+      </div>
+
+      <div id="paypalFields" class="hidden">
+        <label>PayPal Email</label>
+        <input type="email" placeholder="email@example.com">
+      </div>
+
+      <div id="bankFields" class="hidden">
+        <label>Bank Name</label>
+        <input type="text" placeholder="Enter bank name">
+        <label>Account Number</label>
+        <input type="text" placeholder="1234567890">
+      </div>
+
+      <button type="submit">✓ Complete Payment</button>
+    </form>
+  </div>
+</div>
+
+<!-- Success Popup -->
+<div class="success-popup" id="successPopup">
+  ✓ Payment Successful!
+</div>
+
+<script>
+let pendingPayments = [
+  { course: "CS302 - Database Management Systems", semester: "First Semester, 2023-2024", amount: 2500 },
+  { course: "ENG301 - Technical Writing", semester: "First Semester, 2023-2024", amount: 1800 }
+];
+
+let paymentHistory = [
+  { course: "CS301 - Data Structures and Algorithms", semester: "First Semester, 2023-2024", amount: 2500, date: "Oct 15, 2023" }
+];
+
+function updateSummary() {
+  const totalPending = pendingPayments.reduce((sum, p) => sum + p.amount, 0);
+  const totalPaid = paymentHistory.reduce((sum, p) => sum + p.amount, 0);
+  document.getElementById('totalPending').textContent = `₱${totalPending.toLocaleString()}`;
+  document.getElementById('totalPaid').textContent = `₱${totalPaid.toLocaleString()}`;
+  document.getElementById('transactionsCount').textContent = paymentHistory.length;
+}
+
+function loadPayments(tab = 'pending') {
+  const container = document.getElementById('paymentsList');
+  const payments = tab === 'pending' ? pendingPayments : paymentHistory;
+  
+  if (payments.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">${tab === 'pending' ? '🎉' : '📭'}</div>
+        <h3>${tab === 'pending' ? 'All Caught Up!' : 'No Payment History'}</h3>
+        <p>${tab === 'pending' ? 'You have no pending payments' : 'Your payment history will appear here'}</p>
+      </div>
+    `;
+    return;
+  }
+  
+  container.innerHTML = payments.map((p, i) => `
+    <div class="payment-item" data-index="${i}">
+      <div class="payment-info">
+        <h4>📚 ${p.course}</h4>
+        <p>🗓️ ${p.semester}${p.date ? ' • Paid on ' + p.date : ''}</p>
+      </div>
+      <div class="payment-right">
+        <div class="payment-amount">₱${p.amount.toLocaleString()}</div>
+        ${tab === 'pending' 
+          ? `<button class="btn-pay" onclick="openModal(${i})">Pay Now</button>` 
+          : `<span class="status-badge">✓ Paid</span>`
+        }
+      </div>
+    </div>
+  `).join('');
+}
+
+function openModal(index) {
+  const payment = pendingPayments[index];
+  document.getElementById('courseName').value = payment.course;
+  document.getElementById('courseAmount').value = `₱${payment.amount.toLocaleString()}`;
+  document.getElementById('paymentMode').value = "";
+  hideAllFields();
+  document.getElementById('paymentForm').dataset.index = index;
+  document.getElementById('paymentModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('paymentModal').classList.remove('active');
+}
+
+function hideAllFields() {
+  document.getElementById('cardFields').classList.add('hidden');
+  document.getElementById('gcashFields').classList.add('hidden');
+  document.getElementById('paypalFields').classList.add('hidden');
+  document.getElementById('bankFields').classList.add('hidden');
+}
+
+function updateFormFields() {
+  hideAllFields();
+  const mode = document.getElementById('paymentMode').value;
+  if (mode === 'Card') document.getElementById('cardFields').classList.remove('hidden');
+  else if (mode === 'GCash') document.getElementById('gcashFields').classList.remove('hidden');
+  else if (mode === 'PayPal') document.getElementById('paypalFields').classList.remove('hidden');
+  else if (mode === 'Bank') document.getElementById('bankFields').classList.remove('hidden');
+}
+
+document.getElementById('paymentForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const index = this.dataset.index;
+  const payment = pendingPayments[index];
+
+  // Add date to payment
+  const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  payment.date = today;
+
+  // Move from pending to history
+  pendingPayments.splice(index, 1);
+  paymentHistory.unshift(payment);
+
+  loadPayments('pending');
+  updateSummary();
+  closeModal();
+  showSuccessPopup(`Payment of ₱${payment.amount.toLocaleString()} for ${payment.course} was successful!`);
+});
+
+function showSuccessPopup(message) {
+  const popup = document.getElementById('successPopup');
+  popup.textContent = `✓ ${message}`;
+  popup.style.display = 'block';
+  setTimeout(() => popup.style.display = 'none', 3500);
+}
+
+let currentTab = 'pending';
+function switchTab(tab) {
+  currentTab = tab;
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  if (tab === 'pending') tabs[0].classList.add('active');
+  else tabs[1].classList.add('active');
+  loadPayments(tab);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadPayments();
+  updateSummary();
+});
+
+// Close modal when clicking outside
+document.getElementById('paymentModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UC Receipt Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f9fafb;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #f59e0b;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar-logo {
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.125rem;
+        }
+
+        .sidebar-logo-text {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 0.875rem 1.5rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: background 0.2s;
+            font-size: 0.9375rem;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .sidebar .active {
+            background: rgba(255,255,255,0.2);
+            font-weight: 500;
+        }
+
+        .sidebar a::before {
+            font-size: 1.125rem;
+            width: 20px;
+        }
+
+        .sidebar a.dashboard::before { content: "📊"; }
+        .sidebar a.users::before { content: "👥"; }
+        .sidebar a.receipts::before { content: "🧾"; }
+        .sidebar a.settings::before { content: "⚙️"; }
+        .sidebar a.database::before { content: "💾"; }
+        .sidebar a.security::before { content: "🛡️"; }
+        .sidebar a.performance::before { content: "📈"; }
+        .sidebar a.analytics::before { content: "📊"; }
+        .sidebar a.server::before { content: "🖥️"; }
+        .sidebar a.reports::before { content: "📄"; }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            background: #f59e0b;
+        }
+
+        /* Header */
+        .header {
+            background: #f59e0b;
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-title p {
+            font-size: 0.9375rem;
+            opacity: 0.9;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9375rem;
+        }
+
+        .user-role {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Content Area */
+        .content-area {
+            background: #f9fafb;
+            flex: 1;
+            padding: 2rem;
+            border-radius: 1.5rem 1.5rem 0 0;
+            margin-top: -1rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title h2 {
+            font-size: 1.75rem;
+            color: #111827;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .page-title p {
+            color: #6b7280;
+            font-size: 0.9375rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            background: white;
+            border: 2px solid #e5e7eb;
+            color: #374151;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            border-color: #f59e0b;
+            background: #fffbeb;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: #f59e0b;
+            color: white;
+            border-color: #f59e0b;
+        }
+
+        .btn-primary:hover {
+            background: #d97706;
+            border-color: #d97706;
+            transform: translateY(-1px);
+        }
+
+        .btn-refresh {
+            background: white;
+            color: #f59e0b;
+            border-color: #f59e0b;
+        }
+
+        .btn-refresh:hover {
+            background: #fffbeb;
+            border-color: #d97706;
+            color: #d97706;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+        }
+
+        .stat-icon.orange { background: #fed7aa; }
+        .stat-icon.blue { background: #dbeafe; }
+        .stat-icon.red { background: #fecaca; }
+        .stat-icon.green { background: #d1fae5; }
+
+        .stat-info h3 {
+            color: #6b7280;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.375rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 2rem;
+        }
+
+        .tab {
+            padding: 0.875rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: #f59e0b;
+        }
+
+        .tab.active {
+            color: #f59e0b;
+            border-bottom-color: #f59e0b;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        input, select {
+            padding: 0.625rem 0.875rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f9fafb;
+            padding: 0.875rem 1rem;
+            text-align: left;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.875rem;
+            color: #111827;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .receipt-number {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .description {
+            font-size: 0.8125rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .student-id {
+            font-size: 0.8125rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge.active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge.voided {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge.cancelled {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8125rem;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-small:hover {
+            background: #f9fafb;
+            border-color: #f59e0b;
+        }
+
+        /* Dialog */
+        .dialog-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .dialog-overlay.active {
+            display: flex;
+        }
+
+        .dialog {
+            background: white;
+            border-radius: 0.75rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .dialog-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dialog-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .dialog-icon {
+            width: 40px;
+            height: 40px;
+            background: #f3f4f6;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .dialog-title-group h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.125rem;
+        }
+
+        .dialog-title-group p {
+            font-size: 0.8125rem;
+            color: #6b7280;
+        }
+
+        .btn-close-dialog {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+            font-size: 1.25rem;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-close-dialog:hover {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        .dialog-body {
+            padding: 1.5rem;
+        }
+
+        .receipt-header {
+            text-align: center;
+            padding: 1.5rem 0;
+            border-bottom: 2px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+        }
+
+        .receipt-header h4 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.25rem;
+        }
+
+        .receipt-header p {
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.625rem 0;
+            gap: 2rem;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            color: #6b7280;
+            font-size: 0.875rem;
+            min-width: 120px;
+        }
+
+        .detail-value {
+            font-weight: 500;
+            color: #111827;
+            font-size: 0.875rem;
+            text-align: right;
+            flex: 1;
+        }
+
+        .receipt-note {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1.5rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .receipt-note p {
+            font-size: 0.8125rem;
+            color: #6b7280;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .dialog-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+        }
+
+        .dialog-footer .btn {
+            flex: 1;
+            max-width: 200px;
+            justify-content: center;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .analytics-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .analytics-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .analytics-value {
+            font-weight: 600;
+            color: #111827;
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                flex-direction: row;
+                padding: 1rem;
+                overflow-x: auto;
+            }
+            .sidebar-logo { display: none; }
+            .sidebar a { padding: 0.75rem 1rem; font-size: 0.875rem; }
+            .main { margin-left: 0; }
+            .filters { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">UC</div>
+            <div class="sidebar-logo-text">University<br>of Cebu</div>
+        </div>
+        <a href="adminDashboard.html" class="dashboard">Dashboard</a>
+        <a href="adminUserMan.html" class="users">User Management</a>
+        <a href="#" class="receipts active">Receipt Management</a>
+        <a href="adminSystemSettings.html" class="settings">System Settings</a>
+        <a href="adminDatabase.html" class="database">Database</a>
+        <a href="adminSecurity.html" class="security">Security</a>
+        <a href="adminPerformance.html" class="performance">Performance</a>
+        <a href="adminAnalytics.html" class="analytics">Analytics</a>
+        <a href="adminServer.html" class="server">Server Status</a>
+        <a href="adminReports.html" class="reports">System Reports</a>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">UC</div>
+                <div class="header-title">
+                    <h1>UC Enrollment System</h1>
+                    <p>University of Cebu</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-name" id="userName">Admin User</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="page-header">
+                <div class="page-title">
+                    <h2>🧾 Receipt Management</h2>
+                    <p>Monitor and manage all payment receipts in the system</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn" onclick="exportAll()">📥 Export All</button>
+                    <button class="btn btn-refresh" onclick="refreshData()">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon orange">🧾</div>
+                    <div class="stat-info">
+                        <h3>Total Receipts</h3>
+                        <div class="stat-value" id="totalReceipts">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <div class="stat-info">
+                        <h3>Active Receipts</h3>
+                        <div class="stat-value" id="activeReceipts">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">✕</div>
+                    <div class="stat-info">
+                        <h3>Voided Receipts</h3>
+                        <div class="stat-value" id="voidedReceipts">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">💰</div>
+                    <div class="stat-info">
+                        <h3>Total Amount</h3>
+                        <div class="stat-value" id="totalAmount">₱0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" data-tab="receipts">All Receipts</button>
+                <button class="tab" data-tab="analytics">Analytics</button>
+            </div>
+
+            <!-- Receipts Tab -->
+            <div class="tab-content active" id="receiptsTab">
+                <div class="card">
+                    <div class="card-content">
+                        <div class="filters">
+                            <div class="input-group">
+                                <label>Search</label>
+                                <input type="text" id="searchInput" placeholder="Search by student, ID, receipt number, or reference">
+                            </div>
+                            <div class="input-group">
+                                <label>Status</label>
+                                <select id="statusFilter">
+                                    <option value="all">All Status</option>
+                                    <option value="active">Active</option>
+                                    <option value="voided">Voided</option>
+                                    <option value="cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Semester</label>
+                                <select id="semesterFilter">
+                                    <option value="all">All Semesters</option>
+                                    <option value="1st Semester">1st Semester</option>
+                                    <option value="2nd Semester">2nd Semester</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Receipt Number</th>
+                                    <th>Student</th>
+                                    <th>Amount</th>
+                                    <th>Payment Method</th>
+                                    <th>Date Issued</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="receiptTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div class="tab-content" id="analyticsTab">
+                <div class="analytics-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">📊 Receipt Status Distribution</div>
+                        </div>
+                        <div class="card-content">
+                            <div class="analytics-item">
+                                <span class="analytics-label">Active Receipts</span>
+                                <span class="analytics-value" id="analyticsActive">0</span>
+                            </div>
+                            <div class="analytics-item">
+                                <span class="analytics-label">Voided Receipts</span>
+                                <span class="analytics-value" id="analyticsVoided">0</span>
+                            </div>
+                            <div class="analytics-item">
+                                <span class="analytics-label">Cancelled Receipts</span>
+                                <span class="analytics-value" id="analyticsCancelled">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">💳 Payment Method Distribution</div>
+                        </div>
+                        <div class="card-content" id="analyticsMethods">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Dialog -->
+    <div class="dialog-overlay" id="receiptDialog">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-header-left">
+                    <div class="dialog-icon">🧾</div>
+                    <div class="dialog-title-group">
+                        <h3>Receipt Details</h3>
+                        <p>Complete receipt information and actions</p>
+                    </div>
+                </div>
+                <button class="btn-close-dialog" onclick="closeDialog()">✕</button>
+            </div>
+            <div class="dialog-body" id="dialogContent">
+            </div>
+            <div class="dialog-footer">
+                <button class="btn" onclick="downloadReceipt()">⬇️ Download</button>
+                <button class="btn" onclick="printReceipt()">🖨️ Print</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const receipts = [
+            { id:'REC001', receiptNumber:'RCP-2024-001', studentId:'UCLM-2024-0001', studentName:'Maria Clara Santos', amount:25000, paymentMethod:'GCash', semester:'1st Semester', academicYear:'AY 2024-2025', dateIssued:'2024-09-01', status:'active', issuedBy:'Registrar Office', description:'CS101 - Introduction to Computer Science', referenceNumber:'GC240901001' },
+            { id:'REC002', receiptNumber:'RCP-2024-002', studentId:'UCLM-2024-0002', studentName:'Jose Miguel Reyes', amount:23500, paymentMethod:'Bank Transfer', semester:'1st Semester', academicYear:'AY 2024-2025', dateIssued:'2024-09-02', status:'active', issuedBy:'Registrar Office', description:'MATH101 - College Mathematics', referenceNumber:'BT240901002' },
+            { id:'REC003', receiptNumber:'RCP-2024-003', studentId:'UCLM-2024-0003', studentName:'Anna Marie Dela Cruz', amount:24000, paymentMethod:'PayMaya', semester:'1st Semester', academicYear:'AY 2024-2025', dateIssued:'2024-09-03', status:'active', issuedBy:'Registrar Office', description:'ENG101 - English Communication', referenceNumber:'PM240901003' },
+            { id:'REC004', receiptNumber:'RCP-2024-004', studentId:'UCLM-2024-0004', studentName:'Carlos Antonio Torres', amount:26000, paymentMethod:'Cash Deposit', semester:'1st Semester', academicYear:'AY 2024-2025', dateIssued:'2024-09-04', status:'voided', issuedBy:'Registrar Office', description:'PHYS101 - General Physics', referenceNumber:'CD240901004' },
+            { id:'REC005', receiptNumber:'RCP-2024-005', studentId:'UCLM-2024-0005', studentName:'Patricia Rose Garcia', amount:22000, paymentMethod:'Credit Card', semester:'2nd Semester', academicYear:'AY 2024-2025', dateIssued:'2024-09-05', status:'active', issuedBy:'Finance Office', description:'HIST101 - Philippine History', referenceNumber:'CC240901005' }
+        ];
+
+        let filteredReceipts = [...receipts];
+        let selectedReceipt = null;
+
+        function renderTable() {
+            const tbody = document.getElementById('receiptTableBody');
+            tbody.innerHTML = '';
+            
+            filteredReceipts.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <div class="receipt-number">${r.receiptNumber}</div>
+                        <div class="description">${r.description}</div>
+                    </td>
+                    <td>
+                        <div class="student-name">${r.studentName}</div>
+                        <div class="student-id">${r.studentId}</div>
+                    </td>
+                    <td>₱${r.amount.toLocaleString()}</td>
+                    <td>${r.paymentMethod}</td>
+                    <td>${new Date(r.dateIssued).toLocaleDateString('en-PH')}</td>
+                    <td><span class="badge ${r.status}">${r.status}</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-small" onclick="viewReceipt('${r.id}')">View</button>
+                            <button class="btn-small" onclick="downloadReceiptById('${r.id}')">Download</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const totalReceipts = filteredReceipts.length;
+            const activeReceipts = filteredReceipts.filter(r => r.status === 'active').length;
+            const voidedReceipts = filteredReceipts.filter(r => r.status === 'voided').length;
+            const cancelledReceipts = filteredReceipts.filter(r => r.status === 'cancelled').length;
+            const totalAmount = filteredReceipts.filter(r => r.status === 'active').reduce((sum, r) => sum + r.amount, 0);
+
+            document.getElementById('totalReceipts').textContent = totalReceipts;
+            document.getElementById('activeReceipts').textContent = activeReceipts;
+            document.getElementById('voidedReceipts').textContent = voidedReceipts;
+            document.getElementById('totalAmount').textContent = `₱${totalAmount.toLocaleString()}`;
+
+            document.getElementById('analyticsActive').textContent = activeReceipts;
+            document.getElementById('analyticsVoided').textContent = voidedReceipts;
+            document.getElementById('analyticsCancelled').textContent = cancelledReceipts;
+
+            const methods = ['GCash', 'Bank Transfer', 'PayMaya', 'Cash Deposit', 'Credit Card'];
+            const methodsEl = document.getElementById('analyticsMethods');
+            methodsEl.innerHTML = '';
+            
+            methods.forEach(method => {
+                const count = filteredReceipts.filter(r => r.paymentMethod === method).length;
+                const div = document.createElement('div');
+                div.className = 'analytics-item';
+                div.innerHTML = `
+                    <span class="analytics-label">${method}</span>
+                    <span class="analytics-value">${count}</span>
+                `;
+                methodsEl.appendChild(div);
+            });
+        }
+
+        function viewReceipt(id) {
+            selectedReceipt = receipts.find(r => r.id === id);
+            if (!selectedReceipt) return;
+
+            const dialogContent = document.getElementById('dialogContent');
+            dialogContent.innerHTML = `
+                <div class="receipt-header">
+                    <h4>University of Cities of Laguna and Manila</h4>
+                    <p>OFFICIAL RECEIPT</p>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Receipt No:</span>
+                    <span class="detail-value" style="font-family: monospace; font-weight: 600;">${selectedReceipt.receiptNumber}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date Issued:</span>
+                    <span class="detail-value">${new Date(selectedReceipt.dateIssued).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Student:</span>
+                    <span class="detail-value">${selectedReceipt.studentName}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Student ID:</span>
+                    <span class="detail-value" style="font-family: monospace;">${selectedReceipt.studentId}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Description:</span>
+                    <span class="detail-value">${selectedReceipt.description}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Amount:</span>
+                    <span class="detail-value" style="font-weight: 700; font-size: 0.9375rem;">₱${selectedReceipt.amount.toLocaleString()}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Payment Method:</span>
+                    <span class="detail-value">${selectedReceipt.paymentMethod}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Reference:</span>
+                    <span class="detail-value" style="font-family: monospace;">${selectedReceipt.referenceNumber}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Semester:</span>
+                    <span class="detail-value">${selectedReceipt.semester}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Academic Year:</span>
+                    <span class="detail-value">${selectedReceipt.academicYear}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Issued By:</span>
+                    <span class="detail-value">${selectedReceipt.issuedBy}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value"><span class="badge ${selectedReceipt.status}">${selectedReceipt.status.charAt(0).toUpperCase() + selectedReceipt.status.slice(1)}</span></span>
+                </div>
+                <div class="receipt-note">
+                    <p>This is an official receipt for payment made to UCLM. Generated by the system administrator.</p>
+                </div>
+            `;
+            document.getElementById('receiptDialog').classList.add('active');
+        }
+
+        function downloadReceiptById(id) {
+            const r = receipts.find(rec => rec.id === id);
+            if (!r) return;
+            
+            const content = `
+UNIVERSITY OF CEBU
+Official Receipt
+
+Receipt No: ${r.receiptNumber}
+Date: ${new Date(r.dateIssued).toLocaleDateString('en-PH')}
+
+Student: ${r.studentName}
+Student ID: ${r.studentId}
+
+Description: ${r.description}
+Amount: ₱${r.amount.toLocaleString()}
+
+Payment Method: ${r.paymentMethod}
+Reference: ${r.referenceNumber}
+
+Semester: ${r.semester}
+Academic Year: ${r.academicYear}
+Status: ${r.status}
+Issued By: ${r.issuedBy}
+
+This is an official receipt of the University of Cebu.
+            `;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `UC_Receipt_${r.receiptNumber}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadReceipt() {
+            if (selectedReceipt) {
+                downloadReceiptById(selectedReceipt.id);
+            }
+        }
+
+        function printReceipt() {
+            window.print();
+        }
+
+        function closeDialog() {
+            document.getElementById('receiptDialog').classList.remove('active');
+        }
+
+        function exportAll() {
+            let csvContent = 'Receipt Number,Student ID,Student Name,Amount,Payment Method,Semester,Academic Year,Date Issued,Status,Issued By,Description,Reference Number\n';
+            filteredReceipts.forEach(r => {
+                csvContent += `"${r.receiptNumber}","${r.studentId}","${r.studentName}","${r.amount}","${r.paymentMethod}","${r.semester}","${r.academicYear}","${r.dateIssued}","${r.status}","${r.issuedBy}","${r.description}","${r.referenceNumber}"\n`;
+            });
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `UC_Receipt_Report_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function refreshData() {
+            filteredReceipts = [...receipts];
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = 'all';
+            document.getElementById('semesterFilter').value = 'all';
+            renderTable();
+        }
+
+        function applyFilters() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const semesterFilter = document.getElementById('semesterFilter').value;
+
+            filteredReceipts = receipts.filter(r => {
+                const matchesSearch = r.studentName.toLowerCase().includes(searchQuery) || 
+                                    r.studentId.toLowerCase().includes(searchQuery) || 
+                                    r.receiptNumber.toLowerCase().includes(searchQuery) || 
+                                    r.referenceNumber.toLowerCase().includes(searchQuery);
+                const matchesStatus = statusFilter === 'all' || r.status === statusFilter;
+                const matchesSemester = semesterFilter === 'all' || r.semester === semesterFilter;
+                return matchesSearch && matchesStatus && matchesSemester;
+            });
+
+            renderTable();
+        }
+
+        function logout() {
+            window.location.href = 'index.html';
+        }
+
+        // Event Listeners
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+        document.getElementById('statusFilter').addEventListener('change', applyFilters);
+        document.getElementById('semesterFilter').addEventListener('change', applyFilters);
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab + 'Tab').classList.add('active');
+            });
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTable();
+        });
+    </script>
+</body>
+</html>

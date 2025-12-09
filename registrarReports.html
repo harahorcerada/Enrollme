@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics - UC Enrollment System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #10b981;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 265px;
+            background: #10b981;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-logo {
+            width: 50px;
+            height: 50px;
+            background: white;
+            color: #10b981;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+
+        .sidebar-title {
+            flex: 1;
+        }
+
+        .sidebar-title h1 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 1rem 0;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 0.875rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: background 0.2s;
+            font-size: 0.9375rem;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .sidebar .active {
+            background: rgba(255,255,255,0.2);
+            font-weight: 500;
+        }
+
+        .sidebar a::before {
+            font-size: 1.25rem;
+            width: 24px;
+        }
+
+        .sidebar a.dashboard::before { content: "📊"; }
+        .sidebar a.courses::before { content: "📚"; }
+        .sidebar a.students::before { content: "👥"; }
+        .sidebar a.enrollments::before { content: "🔖"; }
+        .sidebar a.payments::before { content: "💳"; }
+        .sidebar a.reports::before { content: "📄"; }
+        .sidebar a.communication::before { content: "💬"; }
+        .sidebar a.settings::before { content: "⚙️"; }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            margin-left: 265px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Header */
+        .top-header {
+            background: #10b981;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+        }
+
+        .header-logo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            color: #10b981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-title p {
+            font-size: 0.9375rem;
+            opacity: 0.95;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            text-align: right;
+            color: white;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9375rem;
+        }
+
+        .user-role {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .btn-logout {
+            background: white;
+            color: #10b981;
+            border: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Content Area */
+        .content-area {
+            background: #f3f4f6;
+            flex: 1;
+            padding: 2.5rem;
+            border-radius: 2rem 2rem 0 0;
+            margin-top: -1rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h2 {
+            font-size: 2rem;
+            color: #111827;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            font-size: 1rem;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.75rem;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.green { background: #d1fae5; }
+        .stat-icon.blue { background: #dbeafe; }
+        .stat-icon.purple { background: #e9d5ff; }
+        .stat-icon.orange { background: #fed7aa; }
+
+        .stat-info h3 {
+            color: #6b7280;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            padding: 1.75rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-description {
+            color: #6b7280;
+            font-size: 0.9375rem;
+        }
+
+        .card-content {
+            padding: 1.75rem;
+        }
+
+        /* Form Controls */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+
+        .form-control, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 0.9375rem;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus, select:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #d97706;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+        }
+
+        .btn-outline {
+            background: white;
+            color: #92400e;
+            border: 2px solid #fbbf24;
+        }
+
+        .btn-outline:hover {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: #6b7280;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .tab:hover {
+            color: #111827;
+            background: #f9fafb;
+        }
+
+        .tab.active {
+            color: white;
+            background: #10b981;
+        }
+
+        /* Progress Bar */
+        .progress-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.625rem;
+        }
+
+        .progress-header span {
+            font-weight: 600;
+            font-size: 0.9375rem;
+            color: #374151;
+        }
+
+        .badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            border: 1.5px solid #d1d5db;
+            background: #f9fafb;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            border-radius: 1rem;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.375rem;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f9fafb;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        td {
+            padding: 1rem;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.9375rem;
+            color: #4b5563;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 320px;
+            margin-top: 1rem;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 550px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .modal-info {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: #f9fafb;
+            border-radius: 0.75rem;
+        }
+
+        .modal-info p {
+            margin-bottom: 0.75rem;
+            font-size: 0.9375rem;
+            color: #4b5563;
+        }
+
+        .modal-info p:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-info strong {
+            color: #111827;
+            font-weight: 600;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10b981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            display: none;
+            animation: slideIn 0.3s;
+            font-weight: 500;
+            z-index: 1001;
+        }
+
+        .toast.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main {
+                margin-left: 0;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .content-area {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">UC</div>
+            <div class="sidebar-title">
+                <h1>University<br>of Cebu</h1>
+            </div>
+        </div>
+        <div class="sidebar-nav">
+            <a href="#" class="dashboard">Dashboard</a>
+            <a href="#" class="courses">Course Management</a>
+            <a href="#" class="students">Student Management</a>
+            <a href="#" class="enrollments">Enrollments</a>
+            <a href="#" class="payments">Payment Verification</a>
+            <a href="#" class="reports active">Reports</a>
+            <a href="#" class="communication">Communication</a>
+            <a href="#" class="settings">Settings</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <!-- Top Header -->
+        <div class="top-header">
+            <div class="header-left">
+                <div class="header-logo">UC</div>
+                <div class="header-title">
+                    <h1>UC Enrollment System</h1>
+                    <p>University of Cebu</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-name">Hara Horcerada</div>
+                    <span class="user-role">Registrar</span>
+                </div>
+                <button class="btn-logout">Logout</button>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <div class="page-header">
+                <h2>Reports & Analytics</h2>
+                <p>Generate comprehensive reports and view analytics</p>
+            </div>
+
+            <!-- Generate Report Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Generate Report</h2>
+                </div>
+                <div class="card-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Report Type</label>
+                            <select id="reportType">
+                                <option value="enrollment">Enrollment Report</option>
+                                <option value="course">Course Statistics</option>
+                                <option value="payment">Payment Analysis</option>
+                                <option value="academic">Academic Performance</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Semester</label>
+                            <select id="semester">
+                                <option value="1st-2024-2025">1st Semester AY 2024-2025</option>
+                                <option value="2nd-2023-2024">2nd Semester AY 2023-2024</option>
+                                <option value="1st-2023-2024">1st Semester AY 2023-2024</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date From</label>
+                            <input type="date" class="form-control" id="dateFrom">
+                        </div>
+                        <div class="form-group">
+                            <label>Date To</label>
+                            <input type="date" class="form-control" id="dateTo">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-outline" onclick="showPreviewModal()">
+                            📄 Preview Report
+                        </button>
+                        <button class="btn btn-primary" onclick="generateReport()">
+                            ⬇️ Generate & Download
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('enrollment')">Enrollment</button>
+                <button class="tab" onclick="switchTab('course')">Courses</button>
+                <button class="tab" onclick="switchTab('payment')">Payments</button>
+                <button class="tab" onclick="switchTab('academic')">Academic</button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div id="enrollment-content" class="tab-content active">
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon green">👥</div>
+                        <div class="stat-info">
+                            <h3>Total Enrolled</h3>
+                            <div class="stat-value">1,263</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">👤</div>
+                        <div class="stat-info">
+                            <h3>New Students</h3>
+                            <div class="stat-value">456</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">🔄</div>
+                        <div class="stat-info">
+                            <h3>Returning Students</h3>
+                            <div class="stat-value">807</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">📊</div>
+                        <div class="stat-info">
+                            <h3>Capacity Usage</h3>
+                            <div class="stat-value">87%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enrollment by Course -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Enrollment by Course</h2>
+                        <p class="card-description">Current semester enrollment statistics</p>
+                    </div>
+                    <div class="card-content">
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>BSIT</span>
+                                <span class="badge">245/300</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 82%"></div>
+                            </div>
+                            <p class="progress-text">82% capacity</p>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>BSCS</span>
+                                <span class="badge">189/200</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 95%"></div>
+                            </div>
+                            <p class="progress-text">95% capacity</p>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>BSA</span>
+                                <span class="badge">156/180</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 87%"></div>
+                            </div>
+                            <p class="progress-text">87% capacity</p>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>BSBA</span>
+                                <span class="badge">134/150</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 89%"></div>
+                            </div>
+                            <p class="progress-text">89% capacity</p>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>BSED</span>
+                                <span class="badge">98/120</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 82%"></div>
+                            </div>
+                            <p class="progress-text">82% capacity</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Monthly Enrollment Trends</h2>
+                    </div>
+                    <div class="card-content">
+                        <div class="chart-container">
+                            <canvas id="enrollmentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="course-content" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">📚</div>
+                        <div class="stat-info">
+                            <h3>Total Courses</h3>
+                            <div class="stat-value">84</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">✅</div>
+                        <div class="stat-info">
+                            <h3>Active Courses</h3>
+                            <div class="stat-value">76</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">📈</div>
+                        <div class="stat-info">
+                            <h3>Avg Completion</h3>
+                            <div class="stat-value">89%</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">📊</div>
+                        <div class="stat-info">
+                            <h3>Capacity Utilization</h3>
+                            <div class="stat-value">87%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Course Performance Overview</h2>
+                        <p class="card-description">Detailed course statistics and enrollment data</p>
+                    </div>
+                    <div class="card-content">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Course Code</th>
+                                    <th>Course Name</th>
+                                    <th>Instructor</th>
+                                    <th>Enrolled/Capacity</th>
+                                    <th>Completion Rate</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>IT-101</strong></td>
+                                    <td>Introduction to Programming</td>
+                                    <td>Prof. Santos</td>
+                                    <td><span class="badge">45/50</span></td>
+                                    <td>89%</td>
+                                    <td><span class="badge" style="background: #d1fae5; color: #065f46; border-color: #10b981;">Full</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>IT-201</strong></td>
+                                    <td>Data Structures</td>
+                                    <td>Prof. Reyes</td>
+                                    <td><span class="badge">38/40</span></td>
+                                    <td>92%</td>
+                                    <td><span class="badge" style="background: #d1fae5; color: #065f46; border-color: #10b981;">Full</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>IT-301</strong></td>
+                                    <td>Database Systems</td>
+                                    <td>Prof. Cruz</td>
+                                    <td><span class="badge">42/45</span></td>
+                                    <td>85%</td>
+                                    <td><span class="badge" style="background: #d1fae5; color: #065f46; border-color: #10b981;">Full</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>CS-101</strong></td>
+                                    <td>Computer Science Fundamentals</td>
+                                    <td>Prof. Garcia</td>
+                                    <td><span class="badge">35/40</span></td>
+                                    <td>88%</td>
+                                    <td><span class="badge" style="background: #fef3c7; color: #92400e; border-color: #fbbf24;">Good</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>CS-201</strong></td>
+                                    <td>Algorithm Design</td>
+                                    <td>Prof. Lopez</td>
+                                    <td><span class="badge">28/30</span></td>
+                                    <td>94%</td>
+                                    <td><span class="badge" style="background: #10b981; color: white;">Full</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="payment-content" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p>Total Revenue</p>
+                            <h3>₱24,567,890</h3>
+                        </div>
+                        <div class="stat-icon">💳</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p>Outstanding</p>
+                            <h3>₱2,134,567</h3>
+                        </div>
+                        <div class="stat-icon">⚠️</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p>Collection Rate</p>
+                            <h3>92%</h3>
+                        </div>
+                        <div class="stat-icon">📈</div>
+                    </div>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Payment Status Distribution</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="chart-container">
+                                <canvas id="paymentPieChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Payment Methods</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="progress-item">
+                                <div class="progress-header">
+                                    <span>GCash</span>
+                                    <span>45%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 45%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header">
+                                    <span>Bank Transfer</span>
+                                    <span>30%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 30%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header">
+                                    <span>PayMaya</span>
+                                    <span>15%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 15%"></div>
+                                </div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header">
+                                    <span>Cash/Check</span>
+                                    <span>10%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 10%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="academic-content" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p>Average GPA</p>
+                            <h3>2.85</h3>
+                        </div>
+                        <div class="stat-icon">📊</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p>Pass Rate</p>
+                            <h3>94%</h3>
+                        </div>
+                        <div class="stat-icon">✅</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p>Retention Rate</p>
+                            <h3>88%</h3>
+                        </div>
+                        <div class="stat-icon">👥</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p>Honor Students</p>
+                            <h3>156</h3>
+                        </div>
+                        <div class="stat-icon">🏆</div>
+                    </div>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Grade Distribution</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="chart-container">
+                                <canvas id="gradeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Student Retention by Year</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="chart-container">
+                                <canvas id="retentionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="previewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Report Preview</h2>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <p><strong>Report Type:</strong> <span id="previewReportType"></span></p>
+                <p><strong>Semester:</strong> <span id="previewSemester"></span></p>
+                <p><strong>Date Range:</strong> <span id="previewDateRange"></span></p>
+                <p><strong>Generated By:</strong> Admin User</p>
+                <p><strong>Generated At:</strong> <span id="previewDate"></span></p>
+            </div>
+            <div class="btn-group" style="justify-content: flex-start;">
+                <button class="btn btn-primary" onclick="closeModal()">Close</button>
+                <button class="btn btn-outline" onclick="downloadReport()">Download PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Chart instances
+        let enrollmentChart, paymentPieChart, gradeChart, retentionChart;
+
+        // Initialize charts
+        function initCharts() {
+            // Enrollment Chart
+            const enrollmentCtx = document.getElementById('enrollmentChart');
+            if (enrollmentCtx) {
+                enrollmentChart = new Chart(enrollmentCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                        datasets: [{
+                            label: 'Enrollments',
+                            data: [245, 389, 567, 142, 56],
+                            backgroundColor: '#3b82f6'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            // Payment Pie Chart
+            const paymentCtx = document.getElementById('paymentPieChart');
+            if (paymentCtx) {
+                paymentPieChart = new Chart(paymentCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Fully Paid', 'Partial Payment', 'Unpaid'],
+                        datasets: [{
+                            data: [652, 234, 89],
+                            backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            // Grade Chart
+            const gradeCtx = document.getElementById('gradeChart');
+            if (gradeCtx) {
+                gradeChart = new Chart(gradeCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['A: 35%', 'B: 40%', 'C: 19%', 'D: 4%', 'F: 2%'],
+                        datasets: [{
+                            data: [1250, 1450, 680, 145, 75],
+                            backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#dc2626']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            // Retention Chart
+            const retentionCtx = document.getElementById('retentionChart');
+            if (retentionCtx) {
+                retentionChart = new Chart(retentionCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['1st Year', '2nd Year', '3rd Year', '4th Year'],
+                        datasets: [{
+                            label: 'Retention Rate',
+                            data: [95, 89, 85, 82],
+                            backgroundColor: '#10b981'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                min: 70,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + '-content').classList.add('active');
+
+            // Update report type select
+            document.getElementById('reportType').value = tabName;
+
+            // Reinitialize charts for the active tab
+            setTimeout(() => {
+                initCharts();
+            }, 100);
+        }
+
+        // Show preview modal
+        function showPreviewModal() {
+            const reportType = document.getElementById('reportType');
+            const semester = document.getElementById('semester');
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            document.getElementById('previewReportType').textContent = 
+                reportType.options[reportType.selectedIndex].text;
+            document.getElementById('previewSemester').textContent = 
+                semester.options[semester.selectedIndex].text;
+            document.getElementById('previewDateRange').textContent = 
+                (dateFrom && dateTo) ? `${dateFrom} to ${dateTo}` : 'Not specified';
+            document.getElementById('previewDate').textContent = 
+                new Date().toLocaleString();
+
+            document.getElementById('previewModal').classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('previewModal').classList.remove('active');
+        }
+
+        // Generate report
+        function generateReport() {
+            const reportType = document.getElementById('reportType');
+            const reportName = reportType.options[reportType.selectedIndex].text;
+            
+            showToast(`${reportName} generated successfully!`);
+            console.log('Report generated:', {
+                type: reportType.value,
+                semester: document.getElementById('semester').value,
+                dateFrom: document.getElementById('dateFrom').value,
+                dateTo: document.getElementById('dateTo').value,
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        // Download report
+        function downloadReport() {
+            showToast('Report download started!');
+            closeModal();
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('active');
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('previewModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Initialize charts when page loads
+        window.addEventListener('load', () => {
+            initCharts();
+        });
+
+        // Update report type when tab is changed
+        document.getElementById('reportType').addEventListener('change', function() {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach((tab, index) => {
+                tab.classList.remove('active');
+                tabContents[index].classList.remove('active');
+            });
+
+            const selectedIndex = Array.from(this.options).findIndex(opt => opt.value === this.value);
+            if (tabs[selectedIndex]) {
+                tabs[selectedIndex].classList.add('active');
+                tabContents[selectedIndex].classList.add('active');
+            }
+
+            setTimeout(() => {
+                initCharts();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

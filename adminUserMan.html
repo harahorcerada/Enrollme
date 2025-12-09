@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Management</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f9fafb; display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    background: #f59e0b;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 0;
+    position: fixed;
+    height: 100vh;
+    left: 0;
+    top: 0;
+  }
+  .sidebar-logo {
+    padding: 0 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .sidebar-logo-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.125rem;
+  }
+  .sidebar-logo-text {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sidebar a {
+    color: white;
+    text-decoration: none;
+    padding: 0.875rem 1.5rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: background 0.2s;
+    font-size: 0.9375rem;
+  }
+  .sidebar a:hover { background: rgba(255,255,255,0.1); }
+  .sidebar .active { background: rgba(255,255,255,0.2); font-weight: 500; }
+  .sidebar a::before { font-size: 1.125rem; width: 20px; }
+  .sidebar a.dashboard::before { content: "📊"; }
+  .sidebar a.users::before { content: "👥"; }
+  .sidebar a.receipts::before { content: "🧾"; }
+  .sidebar a.settings::before { content: "⚙️"; }
+  .sidebar a.database::before { content: "💾"; }
+  .sidebar a.security::before { content: "🛡️"; }
+  .sidebar a.performance::before { content: "📈"; }
+  .sidebar a.analytics::before { content: "📊"; }
+  .sidebar a.server::before { content: "🖥️"; }
+  .sidebar a.reports::before { content: "📄"; }
+
+  /* Main Content */
+  .main {
+    flex: 1;
+    margin-left: 260px;
+    display: flex;
+    flex-direction: column;
+    background: #f59e0b;
+  }
+
+  /* Header */
+  .header {
+    background: #f59e0b;
+    color: white;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .logo {
+    width: 60px;
+    height: 60px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.5rem;
+  }
+  .header-title h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .header-title p {
+    font-size: 0.9375rem;
+    opacity: 0.9;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .user-info {
+    text-align: right;
+  }
+  .user-name {
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  .user-role {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+  }
+  .btn-logout {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .btn-logout:hover { background: rgba(255,255,255,0.3); }
+
+  /* Content Area */
+  .content-area {
+    background: #f9fafb;
+    flex: 1;
+    padding: 2rem;
+    border-radius: 1.5rem 1.5rem 0 0;
+    margin-top: -1rem;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+  .page-header h2 {
+    font-size: 1.75rem;
+    color: #111827;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .page-header p {
+    color: #6b7280;
+    font-size: 0.9375rem;
+  }
+
+  button { cursor: pointer; border: none; font-family: inherit; transition: all 0.2s; }
+  .btn { padding: 0.625rem 1.25rem; border-radius: 0.5rem; font-weight: 600; font-size: 0.875rem; }
+  .btn-primary { background: #f59e0b; color: #fff; }
+  .btn-primary:hover { background: #d97706; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(217, 119, 6, 0.3); }
+  .btn-outline { border: 2px solid #e5e7eb; background: white; color: #374151; }
+  .btn-outline:hover { border-color: #f59e0b; background: #fffbeb; }
+  .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.8125rem; }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: all 0.2s;
+  }
+  .stat-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+  }
+  .stat-card p:first-child {
+    color: #6b7280;
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+  }
+  .stat-card p:last-child {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+  }
+  .stat-card .blue { color: #2563eb; }
+  .stat-card .green { color: #10b981; }
+  .stat-card .orange { color: #f59e0b; }
+  .stat-card .red { color: #ef4444; }
+
+  /* Card */
+  .card {
+    background: white;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+  }
+  .card-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .card-content {
+    padding: 1.5rem;
+  }
+
+  /* Search Bar */
+  .search-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .search-bar input, .search-bar select {
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border: 2px solid #e5e7eb;
+    font-size: 0.9375rem;
+    flex: 1;
+    min-width: 200px;
+    transition: all 0.2s;
+  }
+  .search-bar input:focus, .search-bar select:focus {
+    outline: none;
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+  }
+
+  /* Table */
+  .table-container {
+    overflow-x: auto;
+  }
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .table th, .table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .table th {
+    background: #f9fafb;
+    font-weight: 700;
+    color: #374151;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .table tbody tr {
+    transition: all 0.2s;
+  }
+  .table tbody tr:hover {
+    background: #f9fafb;
+  }
+
+  .badge {
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-block;
+  }
+  .badge.green { background: #d1fae5; color: #065f46; }
+  .badge.red { background: #fee2e2; color: #991b1b; }
+  .badge.orange { background: #fed7aa; color: #9a3412; }
+  .badge.blue { background: #dbeafe; color: #1e40af; }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+    font-size: 0.875rem;
+  }
+
+  .user-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .user-info-cell p:first-child {
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.125rem;
+  }
+  .user-info-cell p {
+    font-size: 0.8125rem;
+    color: #6b7280;
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  /* Dialog */
+  dialog {
+    border: none;
+    border-radius: 1rem;
+    padding: 2rem;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+  }
+  dialog::backdrop {
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+  }
+  dialog h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.875rem;
+  }
+  input, select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border: 2px solid #e5e7eb;
+    font-size: 0.9375rem;
+    transition: all 0.2s;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+  }
+
+  .dialog-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    justify-content: center;
+  }
+
+  /* Delete Confirmation Dialog */
+  #deleteDialog {
+    max-width: 420px;
+    text-align: center;
+    padding: 2.5rem;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translate(-50%, -45%); opacity: 0; }
+    to { transform: translate(-50%, -50%); opacity: 1; }
+  }
+  #deleteDialog h3 {
+    color: #ef4444;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+  }
+  .delete-icon {
+    font-size: 5rem;
+    margin-bottom: 1rem;
+    animation: shake 0.5s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
+  }
+  .delete-message {
+    color: #6b7280;
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    line-height: 1.8;
+  }
+  .delete-user-name {
+    font-weight: 700;
+    color: #ef4444;
+    font-size: 1.125rem;
+  }
+  .delete-actions {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+  }
+  .btn-danger {
+    background: #ef4444;
+    color: white;
+    padding: 0.625rem 1.5rem;
+  }
+  .btn-danger:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+    font-weight: 600;
+    z-index: 2000;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.3s ease;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: relative;
+      flex-direction: row;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+    .sidebar-logo { display: none; }
+    .sidebar a { padding: 0.75rem 1rem; font-size: 0.875rem; }
+    .main { margin-left: 0; }
+    .header { padding: 1rem; }
+    .logo { width: 50px; height: 50px; font-size: 1.25rem; }
+    .header-title h1 { font-size: 1.25rem; }
+    .content-area { padding: 1rem; }
+    .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .search-bar { flex-direction: column; }
+    .search-bar input, .search-bar select { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">UC</div>
+    <div class="sidebar-logo-text">University<br>of Cebu</div>
+  </div>
+  <a href="adminDashboard.html" class="dashboard">Dashboard</a>
+  <a href="#" class="users active">User Management</a>
+  <a href="adminReceipt.html" class="receipts">Receipt Management</a>
+  <a href="adminSystemSettings.html" class="settings">System Settings</a>
+  <a href="adminDatabase.html" class="database">Database</a>
+  <a href="adminSecurity.html" class="security">Security</a>
+  <a href="adminPerformance.html" class="performance">Performance</a>
+  <a href="adminAnalytics.html" class="analytics">Analytics</a>
+  <a href="adminServer.html" class="server">Server Status</a>
+  <a href="adminReports.html" class="reports">System Reports</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">UC</div>
+      <div class="header-title">
+        <h1>User Management</h1>
+        <p>University of Cebu</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="user-info">
+        <div class="user-name">Admin User</div>
+        <div class="user-role">Administrator</div>
+      </div>
+      <button class="btn-logout" onclick="window.location.href='index.html'">Logout</button>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="page-header">
+      <div>
+        <h2>👥 User Management</h2>
+        <p>Manage system users and their access permissions</p>
+      </div>
+      <button class="btn btn-primary" id="addUserBtn">+ Add User</button>
+    </div>
+
+    <div class="stats-grid" id="statsContainer"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="🔍 Search users by name or email...">
+          <select id="filterRole">
+            <option value="all">All Roles</option>
+            <option value="student">Students</option>
+            <option value="registrar">Registrars</option>
+            <option value="admin">Admins</option>
+          </select>
+          <select id="filterStatus">
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-content">
+        <div class="table-container">
+          <table class="table" id="userTable">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Program/Dept</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Last Login</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog id="userDialog">
+  <h3 id="dialogTitle">Add User</h3>
+  <form id="userForm">
+    <div class="form-group">
+      <label>Name *</label>
+      <input id="nameInput" required>
+    </div>
+    <div class="form-group">
+      <label>Email *</label>
+      <input id="emailInput" type="email" required>
+    </div>
+    <div class="form-group">
+      <label>Role *</label>
+      <select id="roleInput">
+        <option value="student">Student</option>
+        <option value="registrar">Registrar</option>
+        <option value="admin">Administrator</option>
+      </select>
+    </div>
+    <div id="studentFields" style="display:none;">
+      <div class="form-group">
+        <label>Student ID</label>
+        <input id="studentIdInput">
+      </div>
+      <div class="form-group">
+        <label>Program</label>
+        <input id="programInput">
+      </div>
+      <div class="form-group">
+        <label>Year Level</label>
+        <select id="yearInput">
+          <option value="1">Year 1</option>
+          <option value="2">Year 2</option>
+          <option value="3">Year 3</option>
+          <option value="4">Year 4</option>
+        </select>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-outline" onclick="closeDialog()">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="saveBtn">Save User</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="deleteDialog">
+  <div class="delete-icon">🗑️</div>
+  <h3>Delete User?</h3>
+  <div class="delete-message">
+    Are you sure you want to delete<br>
+    <span class="delete-user-name" id="deleteUserName"></span>?<br>
+    This action cannot be undone.
+  </div>
+  <div class="delete-actions">
+    <button type="button" class="btn btn-outline" onclick="closeDeleteDialog()">Cancel</button>
+    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete User</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let users = [
+    { id: '1', name: 'John Doe', email: 'john@uc.edu.ph', role: 'student', studentId: '2021-1001', program: 'Computer Science', yearLevel: 2, isActive: true, createdAt: '2024-10-01', lastLogin: '2024-10-20' },
+    { id: '2', name: 'Anna Reyes', email: 'anna@uc.edu.ph', role: 'registrar', isActive: true, createdAt: '2024-09-10', lastLogin: '2024-10-22' },
+    { id: '3', name: 'Mark Santos', email: 'mark@uc.edu.ph', role: 'admin', isActive: false, createdAt: '2024-07-15', lastLogin: '' },
+    { id: '4', name: 'Maria Garcia', email: 'maria@uc.edu.ph', role: 'student', studentId: '2021-1002', program: 'Engineering', yearLevel: 3, isActive: true, createdAt: '2024-09-15', lastLogin: '2024-10-21' }
+  ];
+  let editId = null;
+
+  const toast = (msg) => {
+    const t = document.getElementById('toast');
+    t.textContent = `✓ ${msg}`;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  };
+
+  const renderStats = () => {
+    const total = users.length;
+    const students = users.filter(u => u.role === 'student').length;
+    const registrars = users.filter(u => u.role === 'registrar').length;
+    const admins = users.filter(u => u.role === 'admin').length;
+    const active = users.filter(u => u.isActive).length;
+    const inactive = users.filter(u => !u.isActive).length;
+    const statsHTML = `
+      <div class="stat-card">
+        <p>Total Users</p>
+        <p><b>${total}</b></p>
+      </div>
+      <div class="stat-card">
+        <p>Students</p>
+        <p class="blue"><b>${students}</b></p>
+      </div>
+      <div class="stat-card">
+        <p>Registrars</p>
+        <p class="green"><b>${registrars}</b></p>
+      </div>
+      <div class="stat-card">
+        <p>Admins</p>
+        <p class="orange"><b>${admins}</b></p>
+      </div>
+      <div class="stat-card">
+        <p>Active</p>
+        <p class="green"><b>${active}</b></p>
+      </div>
+      <div class="stat-card">
+        <p>Inactive</p>
+        <p class="red"><b>${inactive}</b></p>
+      </div>`;
+    document.getElementById('statsContainer').innerHTML = statsHTML;
+  };
+
+  const renderTable = () => {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const role = document.getElementById('filterRole').value;
+    const status = document.getElementById('filterStatus').value;
+    const tbody = document.querySelector('#userTable tbody');
+    tbody.innerHTML = '';
+
+    users
+      .filter(u =>
+        (u.name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search)) &&
+        (role === 'all' || u.role === role) &&
+        (status === 'all' || (status === 'active' && u.isActive) || (status === 'inactive' && !u.isActive))
+      )
+      .forEach(u => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <div class="user-cell">
+              <div class="avatar">${u.name.split(' ').map(n => n[0]).join('')}</div>
+              <div class="user-info-cell">
+                <p>${u.name}</p>
+                <p>${u.email}</p>
+                ${u.studentId ? `<p>ID: ${u.studentId}</p>` : ''}
+              </div>
+            </div>
+          </td>
+          <td><span class="badge ${u.role === 'student' ? 'blue' : u.role === 'admin' ? 'orange' : 'green'}">${u.role}</span></td>
+          <td>${u.role === 'student' ? `${u.program || ''}<br><small>Year ${u.yearLevel}</small>` : '—'}</td>
+          <td><span class="badge ${u.isActive ? 'green' : 'red'}">${u.isActive ? '✓ Active' : '✕ Inactive'}</span></td>
+          <td>${u.createdAt}</td>
+          <td>${u.lastLogin || 'Never'}</td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-sm btn-outline" onclick="editUser('${u.id}')" title="Edit">✏️</button>
+              <button class="btn btn-sm btn-outline" onclick="toggleUser('${u.id}')" title="${u.isActive ? 'Deactivate' : 'Activate'}">${u.isActive ? '🚫' : '✅'}</button>
+              <button class="btn btn-sm btn-outline" onclick="deleteUser('${u.id}')" title="Delete">🗑️</button>
+            </div>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+  };
+
+  const openDialog = (edit = false) => {
+    const dlg = document.getElementById('userDialog');
+    document.getElementById('dialogTitle').textContent = edit ? '✏️ Edit User' : '➕ Add User';
+    dlg.showModal();
+  };
+  const closeDialog = () => document.getElementById('userDialog').close();
+
+  document.getElementById('addUserBtn').onclick = () => {
+    editId = null;
+    document.getElementById('userForm').reset();
+    document.getElementById('studentFields').style.display = 'none';
+    openDialog(false);
+  };
+
+  document.getElementById('roleInput').onchange = (e) => {
+    document.getElementById('studentFields').style.display = e.target.value === 'student' ? 'block' : 'none';
+  };
+
+  document.getElementById('userForm').onsubmit = (e) => {
+    e.preventDefault();
+    const data = {
+      id: editId || Date.now().toString(),
+      name: document.getElementById('nameInput').value,
+      email: document.getElementById('emailInput').value,
+      role: document.getElementById('roleInput').value,
+      studentId: document.getElementById('studentIdInput').value,
+      program: document.getElementById('programInput').value,
+      yearLevel: parseInt(document.getElementById('yearInput').value),
+      isActive: true,
+      createdAt: editId ? users.find(u => u.id === editId).createdAt : new Date().toISOString().split('T')[0],
+      lastLogin: editId ? users.find(u => u.id === editId).lastLogin : ''
+    };
+    if (editId) {
+      users = users.map(u => u.id === editId ? { ...u, ...data } : u);
+      toast('User updated successfully!');
+    } else {
+      users.push(data);
+      toast('User created successfully!');
+    }
+    closeDialog();
+    renderTable();
+    renderStats();
+  };
+
+  const editUser = (id) => {
+    const u = users.find(x => x.id === id);
+    editId = id;
+    openDialog(true);
+    document.getElementById('nameInput').value = u.name;
+    document.getElementById('emailInput').value = u.email;
+    document.getElementById('roleInput').value = u.role;
+    document.getElementById('roleInput').dispatchEvent(new Event('change'));
+    document.getElementById('studentIdInput').value = u.studentId || '';
+    document.getElementById('programInput').value = u.program || '';
+    document.getElementById('yearInput').value = u.yearLevel || 1;
+  };
+
+  const toggleUser = (id) => {
+    users = users.map(u => u.id === id ? { ...u, isActive: !u.isActive } : u);
+    const user = users.find(u => u.id === id);
+    renderTable();
+    renderStats();
+    toast(`User ${user.isActive ? 'activated' : 'deactivated'} successfully!`);
+  };
+
+  const deleteUser = (id) => {
+    const user = users.find(u => u.id === id);
+    document.getElementById('deleteUserName').textContent = user.name;
+    const deleteDialog = document.getElementById('deleteDialog');
+    deleteDialog.showModal();
+    
+    document.getElementById('confirmDeleteBtn').onclick = () => {
+      users = users.filter(u => u.id !== id);
+      renderTable();
+      renderStats();
+      closeDeleteDialog();
+      toast('User deleted successfully!');
+    };
+  };
+
+  const closeDeleteDialog = () => {
+    document.getElementById('deleteDialog').close();
+  };
+
+  document.getElementById('searchInput').oninput = renderTable;
+  document.getElementById('filterRole').onchange = renderTable;
+  document.getElementById('filterStatus').onchange = renderTable;
+
+  renderStats();
+  renderTable();
+</script>
+
+</body>
+</html>

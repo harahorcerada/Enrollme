@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UC Student Dashboard</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f9fafb; display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar { 
+  width: 260px; 
+  background: #2563eb; 
+  color: white; 
+  display: flex; 
+  flex-direction: column; 
+  padding: 2rem 0;
+  position: fixed;
+  height: 100vh;
+  left: 0;
+  top: 0;
+}
+.sidebar-logo {
+  padding: 0 1.5rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.sidebar-logo-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.125rem;
+}
+.sidebar-logo-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sidebar a { 
+  color: white; 
+  text-decoration: none; 
+  padding: 0.875rem 1.5rem; 
+  margin: 0;
+  display: flex; 
+  align-items: center; 
+  gap: 0.75rem; 
+  transition: background 0.2s;
+  font-size: 0.9375rem;
+}
+.sidebar a:hover { background: rgba(255,255,255,0.1); }
+.sidebar .active { background: rgba(255,255,255,0.2); font-weight: 500; }
+.sidebar a::before { font-size: 1.125rem; width: 20px; }
+.sidebar a.dashboard::before { content: "🔲"; }
+.sidebar a.browse::before { content: "📖"; }
+.sidebar a.enrollment::before { content: "📅"; }
+.sidebar a.payments::before { content: "💳"; }
+.sidebar a.profile::before { content: "👤"; }
+.sidebar a.documents::before { content: "📄"; }
+.sidebar a.feedback::before { content: "💬"; }
+
+/* Main Content */
+.main { 
+  flex: 1; 
+  margin-left: 260px;
+  display: flex; 
+  flex-direction: column;
+  background: #2563eb;
+}
+
+/* Header */
+.header { 
+  background: #2563eb; 
+  color: white; 
+  padding: 1.5rem 2rem; 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center;
+}
+.header-left { 
+  display: flex; 
+  align-items: center; 
+  gap: 1rem; 
+}
+.logo { 
+  width: 60px; 
+  height: 60px; 
+  background: rgba(255,255,255,0.2); 
+  border-radius: 50%; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  font-weight: bold; 
+  font-size: 1.5rem; 
+}
+.header-title h1 { 
+  font-size: 1.5rem; 
+  font-weight: 600; 
+  margin-bottom: 0.25rem;
+}
+.header-title p { 
+  font-size: 0.9375rem; 
+  opacity: 0.9; 
+}
+.header-right { 
+  display: flex; 
+  align-items: center; 
+  gap: 1rem; 
+}
+.user-info { 
+  text-align: right; 
+}
+.user-name { 
+  font-weight: 600; 
+  font-size: 0.9375rem; 
+}
+.user-role { 
+  display: inline-block; 
+  background: rgba(255,255,255,0.2); 
+  padding: 0.125rem 0.5rem; 
+  border-radius: 0.25rem; 
+  font-size: 0.75rem; 
+  margin-top: 0.25rem; 
+}
+.btn-logout { 
+  background: rgba(255,255,255,0.2); 
+  border: none; 
+  color: white; 
+  padding: 0.625rem 1.25rem; 
+  border-radius: 0.375rem; 
+  cursor: pointer; 
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.btn-logout:hover { background: rgba(255,255,255,0.3); }
+
+/* Content Area */
+.content-area {
+  background: #f9fafb;
+  flex: 1;
+  padding: 2rem;
+  border-radius: 1.5rem 1.5rem 0 0;
+  margin-top: -1rem;
+}
+
+/* Welcome */
+.welcome { 
+  margin-bottom: 2rem; 
+}
+.welcome h2 { 
+  font-size: 1.75rem; 
+  color: #111827; 
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+.welcome p { 
+  color: #6b7280; 
+  font-size: 0.9375rem; 
+}
+
+/* Stats Grid */
+.stats-grid { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
+  gap: 1.25rem; 
+  margin-bottom: 2rem; 
+}
+.stat-card { 
+  background: white; 
+  padding: 1.5rem; 
+  border-radius: 0.75rem; 
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1); 
+  display: flex; 
+  align-items: center; 
+  gap: 1rem;
+  transition: all 0.2s;
+}
+.stat-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  transform: translateY(-2px);
+}
+.stat-icon { 
+  width: 56px; 
+  height: 56px; 
+  border-radius: 0.75rem; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  font-size: 1.75rem; 
+}
+.stat-icon.blue { background: #dbeafe; }
+.stat-icon.green { background: #d1fae5; }
+.stat-icon.orange { background: #fed7aa; }
+.stat-icon.purple { background: #e9d5ff; }
+.stat-info h3 { 
+  color: #6b7280; 
+  font-size: 0.875rem; 
+  font-weight: 500; 
+  margin-bottom: 0.375rem; 
+}
+.stat-value { 
+  font-size: 1.75rem; 
+  font-weight: 700; 
+  color: #111827; 
+}
+
+/* Alert Box */
+.alert { 
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 1px solid #fbbf24; 
+  border-radius: 0.75rem; 
+  padding: 1.25rem; 
+  margin-bottom: 2rem; 
+  display: flex; 
+  gap: 1rem;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.2);
+}
+.alert-icon { 
+  color: #f59e0b; 
+  font-size: 1.5rem; 
+}
+.alert-content h3 { 
+  color: #92400e; 
+  font-weight: 600; 
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+.alert-content p { 
+  color: #78350f; 
+  font-size: 0.875rem; 
+  margin-bottom: 0.875rem;
+  line-height: 1.5;
+}
+.btn-primary { 
+  background: #f59e0b; 
+  color: white; 
+  border: none; 
+  padding: 0.625rem 1.25rem; 
+  border-radius: 0.5rem; 
+  cursor: pointer; 
+  font-size: 0.875rem; 
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.btn-primary:hover { 
+  background: #d97706;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(217, 119, 6, 0.3);
+}
+
+/* Cards */
+.main-grid { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); 
+  gap: 1.5rem; 
+  margin-bottom: 2rem; 
+}
+.card { 
+  background: white; 
+  border-radius: 0.75rem; 
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+}
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.card-header { 
+  padding: 1.5rem; 
+  border-bottom: 1px solid #e5e7eb; 
+}
+.card-title { 
+  font-size: 1.25rem; 
+  font-weight: 700; 
+  color: #111827; 
+  margin-bottom: 0.375rem; 
+}
+.card-description { 
+  color: #6b7280; 
+  font-size: 0.875rem; 
+}
+.card-content { 
+  padding: 1.5rem; 
+}
+
+/* Academic Progress */
+.progress-item { 
+  margin-bottom: 1.5rem; 
+}
+.progress-item:last-child {
+  margin-bottom: 0;
+}
+.progress-header { 
+  display: flex; 
+  justify-content: space-between; 
+  font-weight: 600; 
+  font-size: 0.9375rem; 
+  margin-bottom: 0.5rem;
+  color: #374151;
+}
+.progress-bar { 
+  background: #e5e7eb; 
+  border-radius: 8px; 
+  height: 12px; 
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+}
+.progress-fill { 
+  height: 12px; 
+  border-radius: 8px;
+  transition: width 0.3s ease;
+}
+.progress-note {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* Course Items */
+.course-item { 
+  display: flex; 
+  justify-content: space-between; 
+  padding: 1.25rem; 
+  border: 1px solid #e5e7eb; 
+  border-radius: 0.5rem; 
+  margin-bottom: 1rem;
+  transition: all 0.2s;
+  background: white;
+}
+.course-item:hover {
+  border-color: #2563eb;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+}
+.course-item:last-child {
+  margin-bottom: 0;
+}
+.course-info h4 { 
+  font-size: 0.9375rem; 
+  font-weight: 700; 
+  color: #111827; 
+  margin-bottom: 0.375rem; 
+}
+.course-info p { 
+  font-size: 0.8125rem; 
+  color: #6b7280; 
+  margin-bottom: 0.25rem; 
+}
+.course-badges { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 0.5rem; 
+  align-items: flex-end; 
+}
+.badge { 
+  padding: 0.375rem 0.75rem; 
+  border-radius: 0.375rem; 
+  font-size: 0.75rem; 
+  font-weight: 600; 
+}
+.badge-success { 
+  background: #d1fae5; 
+  color: #065f46; 
+}
+.badge-warning { 
+  background: #fef3c7; 
+  color: #92400e; 
+}
+.badge-paid { 
+  background: #dbeafe; 
+  color: #1e40af; 
+}
+.badge-pending { 
+  background: #fee2e2; 
+  color: #991b1b; 
+}
+
+/* Quick Actions */
+.quick-actions { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
+  gap: 1rem; 
+}
+.action-btn { 
+  background: white; 
+  border: 2px solid #e5e7eb; 
+  padding: 1.25rem; 
+  border-radius: 0.75rem; 
+  cursor: pointer; 
+  text-align: center; 
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.action-btn:hover { 
+  border-color: #2563eb; 
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+  transform: translateY(-2px);
+}
+.action-icon { 
+  font-size: 2rem; 
+  margin-bottom: 0.75rem; 
+}
+.action-label { 
+  font-size: 0.875rem; 
+  color: #374151;
+  font-weight: 500;
+}
+
+/* Empty State */
+.empty-state { 
+  text-align: center; 
+  padding: 3rem 1rem; 
+  color: #9ca3af; 
+}
+.empty-icon { 
+  font-size: 3.5rem; 
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    flex-direction: row;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  .sidebar-logo { display: none; }
+  .sidebar a { padding: 0.75rem 1rem; font-size: 0.875rem; }
+  .main { margin-left: 0; }
+  .header { padding: 1rem; }
+  .logo { width: 50px; height: 50px; font-size: 1.25rem; }
+  .header-title h1 { font-size: 1.25rem; }
+  .content-area { padding: 1rem; }
+  .main-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">UC</div>
+    <div class="sidebar-logo-text">University<br>of Cebu</div>
+  </div>
+  <a href="#" class="dashboard active">Dashboard</a>
+  <a href="course-catalog.html" class="browse">Browse Courses</a>
+  <a href="my-enrollment.html" class="enrollment">My Enrollment</a>
+  <a href="studentPayment.html" class="payments">Payments</a>
+  <a href="studentProfile.html" class="profile">Profile</a>
+  <a href="studentDocuments.html" class="documents">Documents</a>
+  <a href="#" class="feedback">Feedback</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">UC</div>
+      <div class="header-title">
+        <h1>UC Enrollment System</h1>
+        <p>University of Cebu</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="user-info">
+        <div class="user-name" id="userName">Loading...</div>
+        <div class="user-role" id="userRole">Student</div>
+      </div>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="welcome">
+      <h2 id="welcomeMessage">Welcome back!</h2>
+      <p id="studentInfo">Loading student information...</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">📚</div>
+        <div class="stat-info">
+          <h3>Enrolled Courses</h3>
+          <div class="stat-value" id="enrolledCount">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">📅</div>
+        <div class="stat-info">
+          <h3>Total Units</h3>
+          <div class="stat-value" id="totalUnits">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">💳</div>
+        <div class="stat-info">
+          <h3>Pending Payments</h3>
+          <div class="stat-value" id="pendingAmount">₱0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">✓</div>
+        <div class="stat-info">
+          <h3>Enrollment Status</h3>
+          <div class="stat-value" style="color: #10b981; font-size: 1.25rem;">Active</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert" id="alertBox" style="display:none;">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-content">
+        <h3>Payment Required</h3>
+        <p id="alertMessage"></p>
+        <button class="btn-primary" onclick="goToPayments()">Pay Now</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Current Enrollment</div>
+          <div class="card-description">Your enrolled courses for this semester</div>
+        </div>
+        <div class="card-content" id="enrolledCourses"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Academic Progress</div>
+          <div class="card-description">Your progress towards graduation</div>
+        </div>
+        <div class="card-content">
+          <div class="progress-item">
+            <div class="progress-header"><span>Units Completed</span><span>96/120</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 80%; background: #2563eb;"></div></div>
+            <div class="progress-note">24 units remaining</div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header"><span>Current GPA</span><span>3.75</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 94%; background: #10b981;"></div></div>
+            <div class="progress-note">Magna Cum Laude standing</div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header"><span>Semester Progress</span><span>Week 8/16</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 50%; background: #f59e0b;"></div></div>
+            <div class="progress-note">Midterm period</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Quick Actions</div>
+        <div class="card-description">Common tasks and shortcuts</div>
+      </div>
+      <div class="card-content">
+        <div class="quick-actions">
+          <button class="action-btn" onclick="window.location.href='course-catalog.html'">
+            <div class="action-icon">📚</div>
+            <div class="action-label">Browse Courses</div>
+          </button>
+          <button class="action-btn" onclick="goToPayments()">
+            <div class="action-icon">💳</div>
+            <div class="action-label">Make Payment</div>
+          </button>
+          <button class="action-btn" onclick="alert('View Schedule - Coming soon!')">
+            <div class="action-icon">📅</div>
+            <div class="action-label">View Schedule</div>
+          </button>
+          <button class="action-btn" onclick="alert('Update Profile - Coming soon!')">
+            <div class="action-icon">👤</div>
+            <div class="action-label">Update Profile</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Mock Data
+const mockUsers = [{ id: '1', name: 'Maria Santos', email: 'maria.santos@uclm.edu.ph', role: 'student', studentId: '2021-12345', program: 'Computer Science', yearLevel: 3 }];
+const mockCourses = [
+  { id: '1', code: 'CS301', title: 'Data Structures and Algorithms', units: 3, schedule: 'MWF 10:00-11:00 AM', instructor: 'Prof. Garcia', fee: 2500 },
+  { id: '2', code: 'CS302', title: 'Database Management Systems', units: 3, schedule: 'TTH 1:00-2:30 PM', instructor: 'Dr. Reyes', fee: 2500 },
+  { id: '4', code: 'ENG301', title: 'Technical Writing', units: 2, schedule: 'TTH 10:00-11:00 AM', instructor: 'Prof. Martinez', fee: 1800 }
+];
+const mockEnrollments = [
+  { id: '1', studentId: '1', courseId: '1', status: 'enrolled' },
+  { id: '2', studentId: '1', courseId: '2', status: 'enrolled' },
+  { id: '3', studentId: '1', courseId: '4', status: 'waitlisted' }
+];
+const mockPayments = [
+  { id: '1', studentId: '1', amount: 2500, description: 'CS301 - Data Structures and Algorithms', status: 'completed' },
+  { id: '2', studentId: '1', amount: 2500, description: 'CS302 - Database Management Systems', status: 'pending' },
+  { id: '3', studentId: '1', amount: 1800, description: 'ENG301 - Technical Writing', status: 'pending' }
+];
+
+function loadDashboard() {
+  const currentUser = JSON.parse(localStorage.getItem('currentUser')) || mockUsers[0];
+  document.getElementById('userName').textContent = currentUser.name;
+  document.getElementById('welcomeMessage').textContent = `Welcome back, ${currentUser.name}!`;
+  document.getElementById('studentInfo').textContent = `Student ID: ${currentUser.studentId} • ${currentUser.program} • Year ${currentUser.yearLevel}`;
+
+  const userEnrollments = mockEnrollments.filter(e => e.studentId === currentUser.id);
+  const enrolledCourses = userEnrollments.map(e => { 
+    const course = mockCourses.find(c => c.id === e.courseId); 
+    return { ...course, enrollmentStatus: e.status }; 
+  });
+  const userPayments = mockPayments.filter(p => p.studentId === currentUser.id);
+
+  const totalUnits = enrolledCourses.reduce((sum, c) => sum + (c?.units || 0), 0);
+  const pendingPayments = userPayments.filter(p => p.status === 'pending');
+  const totalPending = pendingPayments.reduce((sum, p) => sum + p.amount, 0);
+
+  document.getElementById('enrolledCount').textContent = enrolledCourses.length;
+  document.getElementById('totalUnits').textContent = totalUnits;
+  document.getElementById('pendingAmount').textContent = '₱' + totalPending.toLocaleString();
+
+  if (pendingPayments.length > 0) {
+    document.getElementById('alertBox').style.display = 'flex';
+    document.getElementById('alertMessage').textContent = `You have ${pendingPayments.length} pending payment(s) totaling ₱${totalPending.toLocaleString()}. Please complete your payments to secure your enrollment.`;
+  }
+
+  const coursesContainer = document.getElementById('enrolledCourses');
+  if (enrolledCourses.length === 0) {
+    coursesContainer.innerHTML = `<div class="empty-state"><div class="empty-icon">📚</div><p>No enrolled courses yet</p><button class="btn-primary" style="margin-top:1rem;" onclick="window.location.href='course-catalog.html'">Browse Courses</button></div>`;
+  } else {
+    coursesContainer.innerHTML = enrolledCourses.map(course => {
+      const payment = userPayments.find(p => p.description.includes(course.code));
+      return `<div class="course-item">
+                <div class="course-info">
+                  <h4>${course.code} - ${course.title}</h4>
+                  <p>🕐 ${course.schedule} • 📚 ${course.units} units</p>
+                  <p>👨‍🏫 ${course.instructor}</p>
+                </div>
+                <div class="course-badges">
+                  <span class="badge ${course.enrollmentStatus === 'enrolled' ? 'badge-success' : 'badge-warning'}">${course.enrollmentStatus === 'enrolled' ? '✓ Enrolled' : '⏱ Waitlist'}</span>
+                  <span class="badge ${payment?.status === 'completed' ? 'badge-paid' : 'badge-pending'}">${payment?.status === 'completed' ? '✓ Paid' : '⏳ Pending'}</span>
+                </div>
+              </div>`;
+    }).join('');
+  }
+}
+
+function logout() { localStorage.removeItem('currentUser'); window.location.href = 'index.html'; }
+function goToPayments() { window.location.href = 'studentPayment.html'; }
+
+window.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+
+</body>
+</html>

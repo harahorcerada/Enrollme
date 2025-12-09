@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Analytics - UC Admin</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f9fafb;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: #f59e0b;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar-logo {
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.125rem;
+        }
+
+        .sidebar-logo-text {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 0.875rem 1.5rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: background 0.2s;
+            font-size: 0.9375rem;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .sidebar .active {
+            background: rgba(255,255,255,0.2);
+            font-weight: 500;
+        }
+
+        .sidebar a::before {
+            font-size: 1.125rem;
+            width: 20px;
+        }
+
+        .sidebar a.dashboard::before { content: "📊"; }
+        .sidebar a.users::before { content: "👥"; }
+        .sidebar a.receipts::before { content: "🧾"; }
+        .sidebar a.settings::before { content: "⚙️"; }
+        .sidebar a.database::before { content: "💾"; }
+        .sidebar a.security::before { content: "🛡️"; }
+        .sidebar a.performance::before { content: "📈"; }
+        .sidebar a.analytics::before { content: "📊"; }
+        .sidebar a.server::before { content: "🖥️"; }
+        .sidebar a.reports::before { content: "📄"; }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            background: #f59e0b;
+        }
+
+        /* Header */
+        .header {
+            background: #f59e0b;
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-title p {
+            font-size: 0.9375rem;
+            opacity: 0.9;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9375rem;
+        }
+
+        .user-role {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Content Area */
+        .content-area {
+            background: #f9fafb;
+            flex: 1;
+            padding: 2rem;
+            border-radius: 1.5rem 1.5rem 0 0;
+            margin-top: -1rem;
+        }
+
+        .welcome {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .welcome h2 {
+            font-size: 1.75rem;
+            color: #111827;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .welcome p {
+            color: #6b7280;
+            font-size: 0.9375rem;
+        }
+
+        .select-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .select {
+            padding: 0.5rem 2.5rem 0.5rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            transition: all 0.2s;
+        }
+
+        .select:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+
+        .select-wrapper::after {
+            content: "▼";
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .stat-card-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+        }
+
+        .stat-icon.green { background: #d1fae5; }
+        .stat-icon.blue { background: #dbeafe; }
+        .stat-icon.purple { background: #e9d5ff; }
+        .stat-icon.orange { background: #fed7aa; }
+
+        .stat-info h3 {
+            color: #6b7280;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.8125rem;
+            color: #10b981;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            margin-bottom: 1.5rem;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-description {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .progress-value {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 8px;
+            border-radius: 8px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.blue { background: #3b82f6; }
+        .progress-fill.orange { background: #f59e0b; }
+        .progress-fill.green { background: #10b981; }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric-box {
+            text-align: center;
+            padding: 1.5rem;
+            background: #f9fafb;
+            border-radius: 0.75rem;
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value.green { color: #10b981; }
+        .metric-value.blue { color: #3b82f6; }
+
+        .metric-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                flex-direction: row;
+                padding: 1rem;
+                overflow-x: auto;
+            }
+            .sidebar-logo { display: none; }
+            .sidebar a { padding: 0.75rem 1rem; font-size: 0.875rem; }
+            .main { margin-left: 0; }
+            .header { padding: 1rem; }
+            .logo { width: 50px; height: 50px; font-size: 1.25rem; }
+            .header-title h1 { font-size: 1.25rem; }
+            .content-area { padding: 1rem; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .welcome { flex-direction: column; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">UC</div>
+            <div class="sidebar-logo-text">University<br>of Cebu</div>
+        </div>
+        <a href="adminDashboard.html" class="dashboard">Dashboard</a>
+        <a href="adminUserMan.html" class="users">User Management</a>
+        <a href="adminReceipt.html" class="receipts">Receipt Management</a>
+        <a href="adminSystemSettings.html" class="settings">System Settings</a>
+        <a href="adminDatabase.html" class="database">Database</a>
+        <a href="adminSecurity.html" class="security">Security</a>
+        <a href="adminPerformance.html" class="performance">Performance</a>
+        <a href="#" class="analytics active">Analytics</a>
+        <a href="adminServer.html" class="server">Server Status</a>
+        <a href="adminReports.html" class="reports">System Reports</a>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">UC</div>
+                <div class="header-title">
+                    <h1>UC Enrollment System</h1>
+                    <p>University of Cebu</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-name">Admin User</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="welcome">
+                <div>
+                    <h2>📊 System Analytics</h2>
+                    <p>Monitor system performance and user engagement</p>
+                </div>
+                <div class="select-wrapper">
+                    <select class="select" id="timeRange" onchange="handleTimeRangeChange()">
+                        <option value="7d" selected>7 Days</option>
+                        <option value="30d">30 Days</option>
+                        <option value="90d">90 Days</option>
+                        <option value="1y">1 Year</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-info">
+                            <h3>Total Revenue</h3>
+                            <div class="stat-value">₱8.75M</div>
+                            <div class="stat-trend">
+                                <span>▲</span> +12.5%
+                            </div>
+                        </div>
+                        <div class="stat-icon green">💵</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-info">
+                            <h3>Active Users</h3>
+                            <div class="stat-value">1,264</div>
+                            <div class="stat-trend">
+                                <span>▲</span> +5.2%
+                            </div>
+                        </div>
+                        <div class="stat-icon blue">👥</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-info">
+                            <h3>Course Enrollments</h3>
+                            <div class="stat-value">3,891</div>
+                            <div class="stat-trend">
+                                <span>▲</span> +18.3%
+                            </div>
+                        </div>
+                        <div class="stat-icon purple">📚</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-info">
+                            <h3>System Uptime</h3>
+                            <div class="stat-value">99.9%</div>
+                            <div class="stat-trend">
+                                <span>▲</span> +0.1%
+                            </div>
+                        </div>
+                        <div class="stat-icon orange">📈</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Enrollment Trends</div>
+                        <div class="card-description">Monthly enrollment and new student registration</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="chart-container">
+                            <canvas id="enrollmentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Revenue Analysis</div>
+                        <div class="card-description">Monthly payment collection trends</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">User Distribution</div>
+                        <div class="card-description">Breakdown of system users by role</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="chart-container">
+                            <canvas id="userDistChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Course Popularity</div>
+                        <div class="card-description">Enrollment vs capacity by course</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="chart-container">
+                            <canvas id="courseChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Performance Row -->
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🖥️ System Performance</div>
+                        <div class="card-description">Real-time system resource utilization</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <div class="progress-label">
+                                    <span>🧠</span>
+                                    <span>CPU Usage</span>
+                                </div>
+                                <div class="progress-value">45.2%</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill blue" style="width: 45.2%"></div>
+                            </div>
+                        </div>
+
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <div class="progress-label">
+                                    <span>💾</span>
+                                    <span>Memory Usage</span>
+                                </div>
+                                <div class="progress-value">72.1%</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill orange" style="width: 72.1%"></div>
+                            </div>
+                        </div>
+
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <div class="progress-label">
+                                    <span>💿</span>
+                                    <span>Disk Usage</span>
+                                </div>
+                                <div class="progress-value">67.8%</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill orange" style="width: 67.8%"></div>
+                            </div>
+                        </div>
+
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <div class="progress-label">
+                                    <span>📡</span>
+                                    <span>Network Usage</span>
+                                </div>
+                                <div class="progress-value">23.4%</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill green" style="width: 23.4%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">System Status</div>
+                        <div class="card-description">Current system health and metrics</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="metric-grid">
+                            <div class="metric-box">
+                                <div class="metric-value green">89</div>
+                                <div class="metric-label">Active Connections</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-value blue">245ms</div>
+                                <div class="metric-label">Avg Response Time</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="status-item">
+                                <span>Database Status</span>
+                                <span class="badge success">Online</span>
+                            </div>
+                            <div class="status-item">
+                                <span>Backup Status</span>
+                                <span class="badge success">Completed</span>
+                            </div>
+                            <div class="status-item">
+                                <span>Security Status</span>
+                                <span class="badge success">Secure</span>
+                            </div>
+                            <div class="status-item">
+                                <span>API Status</span>
+                                <span class="badge success">Operational</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let charts = {};
+
+        function initCharts() {
+            // Enrollment Trends Chart
+            const enrollCtx = document.getElementById('enrollmentChart');
+            if (enrollCtx) {
+                charts.enrollment = new Chart(enrollCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                        datasets: [
+                            {
+                                label: 'Total Enrollments',
+                                data: [120, 150, 180, 165, 220, 280, 245],
+                                borderColor: '#3b82f6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            },
+                            {
+                                label: 'New Students',
+                                data: [45, 52, 68, 61, 89, 112, 95],
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: true, position: 'top' }
+                        }
+                    }
+                });
+            }
+
+            // Revenue Chart
+            const revCtx = document.getElementById('revenueChart');
+            if (revCtx) {
+                charts.revenue = new Chart(revCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                        datasets: [{
+                            label: 'Revenue (₱)',
+                            data: [2500000, 3200000, 2800000, 3500000, 4200000, 3800000, 4500000],
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.2)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    callback: function(value) {
+                                        return '₱' + (value / 1000000).toFixed(1) + 'M';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // User Distribution Chart
+            const userCtx = document.getElementById('userDistChart');
+            if (userCtx) {
+                charts.userDist = new Chart(userCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Students', 'Registrars', 'Admins'],
+                        datasets: [{
+                            data: [1247, 12, 5],
+                            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b'],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: true, position: 'bottom' }
+                        }
+                    }
+                });
+            }
+
+            // Course Popularity Chart
+            const courseCtx = document.getElementById('courseChart');
+            if (courseCtx) {
+                charts.course = new Chart(courseCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['CS301', 'IT201', 'MATH301', 'ENG301', 'CS302'],
+                        datasets: [
+                            {
+                                label: 'Capacity',
+                                data: [100, 80, 100, 80, 75],
+                                backgroundColor: '#e5e7eb'
+                            },
+                            {
+                                label: 'Enrolled',
+                                data: [85, 72, 95, 45, 68],
+                                backgroundColor: '#3b82f6'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: true, position: 'top' }
+                        }
+                    }
+                });
+            }
+        }
+
+        function handleTimeRangeChange() {
+            const range = document.getElementById('timeRange').value;
+            console.log('Time range changed to:', range);
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+        });
+    </script>
+</body>
+</html>

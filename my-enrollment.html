@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UC Student Enrollment</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f9fafb; display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar { 
+  width: 260px; 
+  background: #2563eb; 
+  color: white; 
+  display: flex; 
+  flex-direction: column; 
+  padding: 2rem 0;
+  position: fixed;
+  height: 100vh;
+  left: 0;
+  top: 0;
+}
+.sidebar-logo {
+  padding: 0 1.5rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.sidebar-logo-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.125rem;
+}
+.sidebar-logo-text {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sidebar a { 
+  color: white; 
+  text-decoration: none; 
+  padding: 0.875rem 1.5rem; 
+  margin: 0;
+  display: flex; 
+  align-items: center; 
+  gap: 0.75rem; 
+  transition: background 0.2s;
+  font-size: 0.9375rem;
+}
+.sidebar a:hover { background: rgba(255,255,255,0.1); }
+.sidebar .active { background: rgba(255,255,255,0.2); font-weight: 500; }
+.sidebar a::before { font-size: 1.125rem; width: 20px; }
+.sidebar a.dashboard::before { content: "🔲"; }
+.sidebar a.browse::before { content: "📖"; }
+.sidebar a.enrollment::before { content: "📅"; }
+.sidebar a.payments::before { content: "💳"; }
+.sidebar a.profile::before { content: "👤"; }
+.sidebar a.documents::before { content: "📄"; }
+.sidebar a.feedback::before { content: "💬"; }
+
+/* Main Content */
+.main { 
+  flex: 1; 
+  margin-left: 260px;
+  display: flex; 
+  flex-direction: column;
+  background: #2563eb;
+}
+
+/* Header */
+.header { 
+  background: #2563eb; 
+  color: white; 
+  padding: 1.5rem 2rem; 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center;
+}
+.header-left { 
+  display: flex; 
+  align-items: center; 
+  gap: 1rem; 
+}
+.logo { 
+  width: 60px; 
+  height: 60px; 
+  background: rgba(255,255,255,0.2); 
+  border-radius: 50%; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  font-weight: bold; 
+  font-size: 1.5rem; 
+}
+.header-title h1 { 
+  font-size: 1.5rem; 
+  font-weight: 600; 
+  margin-bottom: 0.25rem;
+}
+.header-title p { 
+  font-size: 0.9375rem; 
+  opacity: 0.9; 
+}
+.header-right { 
+  display: flex; 
+  align-items: center; 
+  gap: 1rem; 
+}
+.user-info { 
+  text-align: right; 
+}
+.user-name { 
+  font-weight: 600; 
+  font-size: 0.9375rem; 
+}
+.user-role { 
+  display: inline-block; 
+  background: rgba(255,255,255,0.2); 
+  padding: 0.125rem 0.5rem; 
+  border-radius: 0.25rem; 
+  font-size: 0.75rem; 
+  margin-top: 0.25rem; 
+}
+.btn-logout { 
+  background: rgba(255,255,255,0.2); 
+  border: none; 
+  color: white; 
+  padding: 0.625rem 1.25rem; 
+  border-radius: 0.375rem; 
+  cursor: pointer; 
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.btn-logout:hover { background: rgba(255,255,255,0.3); }
+
+/* Content Area */
+.content-area {
+  background: #f9fafb;
+  flex: 1;
+  padding: 2rem;
+  border-radius: 1.5rem 1.5rem 0 0;
+  margin-top: -1rem;
+}
+
+/* Page Title */
+.page-title { 
+  margin-bottom: 2rem; 
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.page-title-left h2 { 
+  font-size: 1.75rem; 
+  color: #111827; 
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+.page-title-left p { 
+  color: #6b7280; 
+  font-size: 0.9375rem; 
+}
+.page-title-right {
+  text-align: right;
+}
+.stat-item {
+  margin-bottom: 0.5rem;
+}
+.stat-label {
+  font-size: 0.875rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* Tabs */
+.tabs { 
+  display: flex; 
+  gap: 0.75rem; 
+  margin-bottom: 1.5rem; 
+  flex-wrap: wrap;
+}
+.tab { 
+  background: white; 
+  color: #6b7280; 
+  padding: 0.75rem 1.5rem; 
+  border-radius: 0.5rem; 
+  cursor: pointer; 
+  font-size: 0.9375rem; 
+  transition: all 0.2s;
+  border: 2px solid transparent;
+  font-weight: 500;
+}
+.tab:hover {
+  background: #f3f4f6;
+}
+.tab.active { 
+  background: #2563eb;
+  color: white;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+/* Table */
+.table-container {
+  background: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+table { 
+  width: 100%; 
+  border-collapse: collapse; 
+}
+th, td { 
+  padding: 1rem; 
+  text-align: left; 
+}
+th { 
+  background: #f9fafb; 
+  font-weight: 600; 
+  color: #374151;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+tbody tr { 
+  border-bottom: 1px solid #e5e7eb;
+  transition: background 0.2s;
+}
+tbody tr:hover {
+  background: #f9fafb;
+}
+tbody tr:last-child {
+  border-bottom: none;
+}
+.course-code {
+  font-weight: 700;
+  color: #111827;
+  font-size: 0.9375rem;
+}
+.course-title {
+  font-size: 0.8125rem;
+  color: #6b7280;
+  margin-top: 0.125rem;
+}
+
+/* Badges */
+.badge { 
+  display: inline-flex; 
+  align-items: center; 
+  gap: 0.25rem; 
+  padding: 0.375rem 0.75rem; 
+  border-radius: 0.375rem; 
+  font-size: 0.8125rem; 
+  font-weight: 600; 
+}
+.badge.enrolled { background: #d1fae5; color: #065f46; }
+.badge.pending { background: #fef3c7; color: #92400e; }
+.badge.waitlisted { background: #dbeafe; color: #1e40af; }
+.badge.dropped { background: #fee2e2; color: #991b1b; }
+.badge.paid { background: #d1fae5; color: #065f46; }
+
+/* Course Cards */
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.25rem;
+}
+.course-card { 
+  background: white;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  transition: all 0.2s;
+  border: 2px solid transparent;
+}
+.course-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-color: #2563eb;
+}
+.course-card-header {
+  margin-bottom: 1rem;
+}
+.course-card-header h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.25rem;
+}
+.course-card-header .code {
+  color: #2563eb;
+}
+.course-description {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+.course-details {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.course-detail-item {
+  font-size: 0.8125rem;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.detail-icon {
+  color: #6b7280;
+}
+.course-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+.course-fee {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: #111827;
+}
+.course-units {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+/* Buttons */
+.btn { 
+  cursor: pointer; 
+  padding: 0.625rem 1.25rem; 
+  border-radius: 0.5rem; 
+  border: none; 
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+}
+.btn-primary { 
+  background: #2563eb; 
+  color: white; 
+}
+.btn-primary:hover {
+  background: #1e40af;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+}
+.btn-primary:disabled { 
+  background: #9ca3af; 
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-danger {
+  background: #ef4444;
+  color: white;
+}
+.btn-danger:hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+}
+
+/* Modal */
+.modal { 
+  position: fixed; 
+  top: 0; 
+  left: 0; 
+  width: 100%; 
+  height: 100%; 
+  background: rgba(0,0,0,0.6); 
+  display: none; 
+  justify-content: center; 
+  align-items: center; 
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+.modal.active { 
+  display: flex;
+}
+.modal-content { 
+  background: white; 
+  padding: 2rem; 
+  border-radius: 1rem; 
+  width: 100%; 
+  max-width: 500px; 
+  position: relative; 
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal-header { 
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: #111827;
+  margin-bottom: 1rem;
+}
+.modal-body { 
+  margin-bottom: 1.5rem; 
+  font-size: 0.9375rem; 
+  color: #374151;
+  line-height: 1.6;
+}
+.enrollment-details {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #f9fafb;
+  border-radius: 0.5rem;
+  border-left: 4px solid #2563eb;
+}
+.enrollment-details strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #111827;
+}
+.enrollment-details div {
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+}
+.waitlist-warning {
+  color: #92400e;
+  background: #fef3c7;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+.modal-footer { 
+  display: flex; 
+  justify-content: flex-end; 
+  gap: 0.75rem; 
+}
+.close-modal { 
+  position: absolute; 
+  top: 1rem; 
+  right: 1rem; 
+  font-size: 1.75rem; 
+  cursor: pointer; 
+  color: #9ca3af;
+  transition: all 0.2s;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+}
+.close-modal:hover {
+  color: #111827;
+  background: #f3f4f6;
+}
+
+/* Success Popup */
+.success-popup { 
+  position: fixed; 
+  top: 2rem; 
+  right: 2rem; 
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white; 
+  padding: 1rem 1.5rem; 
+  border-radius: 0.75rem; 
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+  display: none; 
+  font-weight: 600;
+  z-index: 2000;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #9ca3af;
+}
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+.empty-state h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: #6b7280;
+}
+.empty-state p {
+  font-size: 0.875rem;
+}
+
+.hidden { display: none; }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    flex-direction: row;
+    padding: 1rem;
+    overflow-x: auto;
+  }
+  .sidebar-logo { display: none; }
+  .sidebar a { padding: 0.75rem 1rem; font-size: 0.875rem; }
+  .main { margin-left: 0; }
+  .header { padding: 1rem; flex-direction: column; gap: 1rem; }
+  .logo { width: 50px; height: 50px; font-size: 1.25rem; }
+  .header-title h1 { font-size: 1.25rem; }
+  .content-area { padding: 1rem; }
+  .page-title { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .courses-grid { grid-template-columns: 1fr; }
+  table { font-size: 0.875rem; }
+  th, td { padding: 0.75rem 0.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">UC</div>
+    <div class="sidebar-logo-text">University<br>of Cebu</div>
+  </div>
+  <a href="studentDashboard.html" class="dashboard">Dashboard</a>
+  <a href="course-catalog.html" class="browse">Browse Courses</a>
+  <a href="my-enrollment.html" class="enrollment active">My Enrollment</a>
+  <a href="studentPayment.html" class="payments">Payments</a>
+  <a href="studentProfile.html" class="profile">Profile</a>
+  <a href="studentDocuments.html" class="documents">Documents</a>
+  <a href="#" class="feedback">Feedback</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">UC</div>
+      <div class="header-title">
+        <h1>Course Enrollment</h1>
+        <p>University of Cebu</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="user-info">
+        <div class="user-name">Maria Santos</div>
+        <div class="user-role">Computer Science Student</div>
+      </div>
+      <button class="btn-logout" onclick="window.location.href='index.html'">Logout</button>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <div class="page-title">
+      <div class="page-title-left">
+        <h2>📚 Course Enrollment</h2>
+        <p id="program">Manage your course enrollments for Computer Science</p>
+      </div>
+      <div class="page-title-right">
+        <div class="stat-item">
+          <div class="stat-label">Total Units</div>
+          <div class="stat-value" id="totalUnits">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Total Fees</div>
+          <div class="stat-value" style="color: #2563eb;">₱<span id="totalFees">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('enrollments')">
+        📋 My Enrollments
+      </div>
+      <div class="tab" onclick="switchTab('available')">
+        🔍 Available Courses
+      </div>
+    </div>
+
+    <div id="enrollmentsTab">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Course</th>
+              <th>Schedule</th>
+              <th>Instructor</th>
+              <th>Units</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="enrollmentsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="availableTab" class="hidden">
+      <div class="courses-grid" id="availableCourses"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Enrollment Modal -->
+<div class="modal" id="enrollModal">
+  <div class="modal-content">
+    <span class="close-modal" onclick="closeModal()">&times;</span>
+    <div class="modal-header">📝 Confirm Enrollment</div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button id="confirmEnroll" class="btn btn-primary">Enroll Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Popup -->
+<div class="success-popup" id="successPopup">
+  ✓ Enrollment Successful!
+</div>
+
+<script>
+// Mock Data
+const user = { id: '1', program: 'Computer Science' };
+const availableCourses = [
+  { id:'1', code:'CS301', title:'Data Structures and Algorithms', description:'Learn fundamental data structures and algorithm design techniques', schedule:'MWF 10:00-11:00 AM', instructor:'Prof. Garcia', units:3, fee:2500, enrolled:10, capacity:30, room:'R101', department:'CS', prerequisites:[] },
+  { id:'2', code:'CS302', title:'Database Management Systems', description:'Introduction to database design and SQL', schedule:'TTH 1:00-2:30 PM', instructor:'Dr. Reyes', units:3, fee:2500, enrolled:30, capacity:30, room:'R102', department:'CS', prerequisites:['CS301'] },
+  { id:'3', code:'ENG301', title:'Technical Writing', description:'Develop professional and technical writing skills', schedule:'TTH 10:00-11:00 AM', instructor:'Prof. Martinez', units:2, fee:1800, enrolled:5, capacity:25, room:'R103', department:'ENG', prerequisites:[] },
+  { id:'4', code:'CS303', title:'Web Development', description:'Learn modern web technologies and frameworks', schedule:'MWF 2:00-3:00 PM', instructor:'Prof. Santos', units:3, fee:2500, enrolled:15, capacity:30, room:'R104', department:'CS', prerequisites:[] }
+];
+
+let enrollments = [
+  { id:'1', studentId:'1', courseId:'1', status:'enrolled', paymentStatus:'paid' }
+];
+
+// Update program
+document.getElementById('program').textContent = `Manage your course enrollments for ${user.program}`;
+
+// Functions
+function renderEnrollments() {
+  const tbody = document.getElementById('enrollmentsBody');
+  tbody.innerHTML = '';
+  
+  if (enrollments.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7">
+          <div class="empty-state">
+            <div class="empty-icon">📚</div>
+            <h3>No Enrollments Yet</h3>
+            <p>Start by browsing available courses and enrolling</p>
+          </div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+  
+  enrollments.forEach(e => {
+    const course = availableCourses.find(c => c.id === e.courseId);
+    if (!course) return;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div class="course-code">${course.code}</div>
+        <div class="course-title">${course.title}</div>
+      </td>
+      <td>${course.schedule}</td>
+      <td>${course.instructor}</td>
+      <td><strong>${course.units}</strong></td>
+      <td><span class="badge ${e.status}">${e.status.charAt(0).toUpperCase() + e.status.slice(1)}</span></td>
+      <td><span class="badge ${e.paymentStatus}">${e.paymentStatus.charAt(0).toUpperCase() + e.paymentStatus.slice(1)}</span></td>
+      <td>${e.status === 'enrolled' ? `<button class="btn btn-danger" onclick="dropCourse('${e.id}')">Drop</button>` : '-'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+  updateTotals();
+}
+
+function updateTotals() {
+  const totalUnits = enrollments.filter(e => e.status === 'enrolled').reduce((sum, e) => {
+    const course = availableCourses.find(c => c.id === e.courseId);
+    return sum + (course?.units || 0);
+  }, 0);
+  const totalFees = enrollments.filter(e => e.status === 'enrolled').reduce((sum, e) => {
+    const course = availableCourses.find(c => c.id === e.courseId);
+    return sum + (course?.fee || 0);
+  }, 0);
+  document.getElementById('totalUnits').textContent = totalUnits;
+  document.getElementById('totalFees').textContent = totalFees.toLocaleString();
+}
+
+function dropCourse(id) {
+  if (confirm('Are you sure you want to drop this course?')) {
+    enrollments = enrollments.map(e => e.id === id ? { ...e, status: 'dropped' } : e);
+    showSuccessPopup('Course dropped successfully!');
+    renderEnrollments();
+  }
+}
+
+function isAlreadyEnrolled(courseId) {
+  return enrollments.some(e => e.courseId === courseId && e.status !== 'dropped');
+}
+
+// Render Available Courses
+function renderAvailableCourses() {
+  const availableDiv = document.getElementById('availableCourses');
+  availableDiv.innerHTML = '';
+  
+  availableCourses.forEach(course => {
+    const isEnrolled = isAlreadyEnrolled(course.id);
+    const isFull = course.enrolled >= course.capacity;
+    
+    const div = document.createElement('div');
+    div.className = 'course-card';
+    div.innerHTML = `
+      <div class="course-card-header">
+        <h3><span class="code">${course.code}</span> - ${course.title}</h3>
+      </div>
+      <div class="course-description">${course.description}</div>
+      <div class="course-details">
+        <div class="course-detail-item">
+          <span class="detail-icon">🕒</span> ${course.schedule}
+        </div>
+        <div class="course-detail-item">
+          <span class="detail-icon">👨‍🏫</span> ${course.instructor}
+        </div>
+        <div class="course-detail-item">
+          <span class="detail-icon">🚪</span> Room ${course.room}
+        </div>
+        <div class="course-detail-item">
+          <span class="detail-icon">👥</span> ${course.enrolled}/${course.capacity} enrolled
+        </div>
+      </div>
+      <div class="course-footer">
+        <div>
+          <div class="course-fee">₱${course.fee.toLocaleString()}</div>
+          <div class="course-units">${course.units} units</div>
+        </div>
+        <button class="btn btn-primary" ${isEnrolled ? 'disabled' : ''} onclick="openEnrollModal('${course.id}')">
+          ${isEnrolled ? '✓ Enrolled' : (isFull ? '⏰ Join Waitlist' : '+ Enroll')}
+        </button>
+      </div>
+    `;
+    availableDiv.appendChild(div);
+  });
+}
+
+// Enrollment Modal
+const modal = document.getElementById('enrollModal');
+const modalBody = document.getElementById('modalBody');
+let selectedCourseId = null;
+
+function openEnrollModal(id) {
+  selectedCourseId = id;
+  const course = availableCourses.find(c => c.id === id);
+  const isFull = course.enrolled >= course.capacity;
+  
+  modalBody.innerHTML = `
+    Are you sure you want to enroll in this course?
+    <div class="enrollment-details">
+      <strong>${course.code} - ${course.title}</strong>
+      <div>📅 Schedule: ${course.schedule}</div>
+      <div>👨‍🏫 Instructor: ${course.instructor}</div>
+      <div>📚 Units: ${course.units}</div>
+      <div>💰 Fee: ₱${course.fee.toLocaleString()}</div>
+      <div>🚪 Room: ${course.room}</div>
+      ${isFull ? '<div class="waitlist-warning">⚠️ This course is full. You will be added to the waitlist.</div>' : ''}
+    </div>
+  `;
+  modal.classList.add('active');
+}
+
+function closeModal() {
+  modal.classList.remove('active');
+}
+
+document.getElementById('confirmEnroll').onclick = () => {
+  const course = availableCourses.find(c => c.id === selectedCourseId);
+  const isFull = course.enrolled >= course.capacity;
+  
+  enrollments.push({
+    id: Date.now().toString(),
+    studentId: user.id,
+    courseId: selectedCourseId,
+    status: isFull ? 'waitlisted' : 'pending',
+    paymentStatus: 'pending'
+  });
+  
+  closeModal();
+  showSuccessPopup(isFull ? 'Added to waitlist successfully!' : 'Enrollment submitted successfully!');
+  renderEnrollments();
+  renderAvailableCourses();
+};
+
+// Tab switching
+function switchTab(tab) {
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  
+  if (tab === 'enrollments') {
+    tabs[0].classList.add('active');
+    document.getElementById('enrollmentsTab').classList.remove('hidden');
+    document.getElementById('availableTab').classList.add('hidden');
+  } else {
+    tabs[1].classList.add('active');
+    document.getElementById('enrollmentsTab').classList.add('hidden');
+    document.getElementById('availableTab').classList.remove('hidden');
+  }
+}
+
+// Success Popup
+function showSuccessPopup(message) {
+  const popup = document.getElementById('successPopup');
+  popup.textContent = `✓ ${message}`;
+  popup.style.display = 'block';
+  setTimeout(() => popup.style.display = 'none', 3500);
+}
+
+// Close modal when clicking outside
+modal.addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Initial render
+window.addEventListener('DOMContentLoaded', () => {
+  renderEnrollments();
+  renderAvailableCourses();
+});
+</script>
+
+</body>
+</html>

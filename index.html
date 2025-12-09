@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UC Enrollment System - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            height: 100vh;
+            background: url('https://cms.theuniguide.com/sites/default/files/2023-01/uclm-banner-1786x642.png') center/cover;
+            display: flex;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(100, 150, 180, 0.7);
+            z-index: 0;
+        }
+
+        .left-side {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4rem;
+            z-index: 1;
+        }
+
+        .branding {
+            position: absolute;
+            top: 3rem;
+            left: 3rem;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .brand-text {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            color: white;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            line-height: 1.2;
+        }
+
+        .hero-content p {
+            font-size: 1.5rem;
+            font-weight: 300;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .right-side {
+            flex: 1;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 380px;
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .uc-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: none;
+            background: #f3f4f6;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            color: #374151;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23374151' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 12px;
+            padding-right: 2.5rem;
+            background-color: #f3f4f6;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            background: #e5e7eb;
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+        }
+
+        .input-with-icon input {
+            padding-left: 2.75rem;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: none;
+            background: #0ea5e9;
+            color: white;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .login-btn:hover {
+            background: #0284c7;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(14, 165, 233, 0.3);
+        }
+
+        .arrow-icon {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-footer a {
+            color: #6b7280;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .form-footer a:hover {
+            color: #0ea5e9;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .left-side {
+                flex: 0 0 40vh;
+            }
+
+            .right-side {
+                flex: 1;
+            }
+
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .hero-content p {
+                font-size: 1.125rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left-side">
+            <div class="branding">
+                <div class="logo-icon">
+                      <img src="D:/Users/63999/Downloads/file.svg" alt="UC Logo" width="50" height="50">
+                </div>
+                <div class="brand-text">ENROLL ME</div>
+            </div>
+
+            <div class="hero-content">
+                <h1>Online Enrollment &<br>Payment System</h1>
+                <p>Your Gateway to Academic Success</p>
+            </div>
+        </div>
+
+        <div class="right-side">
+            <div class="login-card">
+                <div class="uc-logo">
+                    <svg width="200" height="80" viewBox="0 0 200 80">
+                        <text x="50%" y="35" text-anchor="middle" fill="#1e40af" font-size="48" font-weight="bold" font-family="serif">UC</text>
+                        <text x="50%" y="60" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="600">university of cebu</text>
+                    </svg>
+                </div>
+
+                <div class="form-title">Select Role</div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <select id="role" required>
+                            <option value="">Select</option>
+                            <option value="student">Student</option>
+                            <option value="registrar">Registrar</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-with-icon">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="idNumber" placeholder="ID Number or Email" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-with-icon">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="password" placeholder="Password" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        <span>Login</span>
+                        <span class="arrow-icon">→</span>
+                    </button>
+                </form>
+
+                <div class="form-footer">
+                    <a href="forgot.html" id="forgotPassword">Forgot Password?</a>
+                    <a href="#" id="needHelp">Need Help?</a>
+                </div>
+                <div class="form-footer" style="margin-top: 0.5rem;">
+                    <a href="register.html" id="register">Register</a>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const mockUsers = {
+        student: {
+            id: '1',
+            name: 'Jamaica Jumuad',
+            email: 'student@uc.edu',
+            idNumber: '2024-001',
+            password: 'student123',
+            role: 'student',
+            studentId: 'STU2024001'
+        },
+        registrar: {
+            id: '2',
+            name: 'Hara Horcerada',
+            email: 'registrar@uc.edu',
+            idNumber: 'REG-001',
+            password: 'registrar123',
+            role: 'registrar'
+        },
+        admin: {
+            id: '3',
+            name: 'Jamaica Jumuad',
+            email: 'admin@uc.edu',
+            idNumber: 'ADM-001',
+            password: 'admin123',
+            role: 'admin'
+        }
+    };
+
+    const loginForm = document.getElementById('loginForm');
+    const roleSelect = document.getElementById('role');
+    const idNumberInput = document.getElementById('idNumber');
+    const passwordInput = document.getElementById('password');
+
+    // keep placeholder as "Email" regardless of role
+    idNumberInput.placeholder = "Email";
+
+    roleSelect.addEventListener('change', function() {
+        // does nothing now, placeholder stays as Email
+    });
+
+    loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const role = roleSelect.value;
+        const email = idNumberInput.value.trim().toLowerCase();
+        const password = passwordInput.value.trim();
+
+        if (!role) {
+            alert('Please select a role');
+            return;
+        }
+
+        const user = mockUsers[role];
+
+        if (!user) {
+            alert('Invalid role selected.');
+            return;
+        }
+
+        // Login check — match by email + password
+        if (email === user.email.toLowerCase() && password === user.password) {
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            alert(`Welcome, ${user.name}!`);
+
+            // Redirect based on role
+            switch(role) {
+                case 'student':
+                    window.location.href = 'studentDashboard.html';
+                    break;
+                case 'registrar':
+                    window.location.href = 'registrarDashboard.html';
+                    break;
+                case 'admin':
+                    window.location.href = 'adminDashboard.html';
+                    break;
+            }
+        } else {
+            alert('Invalid email or password. Please try again.');
+        }
+    });
+
+    // document.getElementById('forgotPassword').addEventListener('click', function(e) {
+    //     e.preventDefault();
+    //     alert('Password recovery feature - Coming soon!');
+    // });
+
+    // document.getElementById('register').addEventListener('click', function(e) {
+    //     e.preventDefault();
+    //     alert('Registration feature - Coming soon!');
+    // });
+
+    document.getElementById('needHelp').addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('Help & Support - Contact: support@uc.edu');
+    });
+</script>
+
+
+</body>
+</html>

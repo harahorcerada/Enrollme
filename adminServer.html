@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UC Server Status Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f9fafb;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #f59e0b;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.125rem;
+        }
+
+        .sidebar-logo-text {
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            padding: 0.875rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: background 0.2s;
+            font-size: 0.9375rem;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .sidebar .active {
+            background: rgba(255,255,255,0.2);
+            font-weight: 500;
+        }
+
+        .sidebar a::before {
+            font-size: 1.125rem;
+            width: 20px;
+        }
+
+        .sidebar a.dashboard::before { content: "📊"; }
+        .sidebar a.users::before { content: "👥"; }
+        .sidebar a.receipts::before { content: "🧾"; }
+        .sidebar a.settings::before { content: "⚙️"; }
+        .sidebar a.database::before { content: "💾"; }
+        .sidebar a.security::before { content: "🛡️"; }
+        .sidebar a.performance::before { content: "📈"; }
+        .sidebar a.analytics::before { content: "📊"; }
+        .sidebar a.server::before { content: "🖥️"; }
+        .sidebar a.reports::before { content: "📄"; }
+
+        .main {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            background: #f59e0b;
+        }
+
+        .header {
+            background: #f59e0b;
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-title p {
+            font-size: 0.9375rem;
+            opacity: 0.9;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9375rem;
+        }
+
+        .user-role {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .btn-header {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-header:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .btn-danger {
+            background: #dc2626;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .content-area {
+            background: #f9fafb;
+            flex: 1;
+            padding: 2rem;
+            border-radius: 1.5rem 1.5rem 0 0;
+            margin-top: -1rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h2 {
+            font-size: 1.75rem;
+            color: #111827;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            font-size: 0.9375rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .stat-card-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+        }
+
+        .stat-icon.green { background: #d1fae5; }
+        .stat-icon.blue { background: #dbeafe; }
+        .stat-icon.orange { background: #fed7aa; }
+        .stat-icon.purple { background: #e9d5ff; }
+
+        .stat-info h3 {
+            color: #6b7280;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.375rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .stat-value.green { color: #10b981; }
+        .stat-value.orange { color: #f59e0b; }
+
+        .stat-subtitle {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.625rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        .badge.success { background: #d1fae5; color: #065f46; }
+        .badge.warning { background: #fef3c7; color: #92400e; }
+        .badge.error { background: #fee2e2; color: #991b1b; }
+        .badge.info { background: #dbeafe; color: #1e40af; }
+
+        .tabs {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 1.5rem;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-button:hover { color: #111827; }
+
+        .tab-button.active {
+            color: #f59e0b;
+            border-bottom-color: #f59e0b;
+        }
+
+        .tab-content {
+            padding: 1.5rem;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-section {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #fde68a;
+        }
+
+        .info-section h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 1.25rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            font-size: 0.875rem;
+            border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+        }
+
+        .info-row:last-child { border-bottom: none; }
+
+        .info-label {
+            color: #78350f;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #111827;
+            font-weight: 600;
+        }
+
+        .services-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .services-table th,
+        .services-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.875rem;
+        }
+
+        .services-table th {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            font-weight: 600;
+            color: #92400e;
+        }
+
+        .services-table tr:hover {
+            background: #fffbeb;
+        }
+
+        .service-name {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid #fbbf24;
+            background: white;
+            cursor: pointer;
+            font-size: 0.8125rem;
+            transition: all 0.2s;
+            color: #92400e;
+            font-weight: 500;
+        }
+
+        .btn-small:hover {
+            background: #fffbeb;
+            border-color: #f59e0b;
+            transform: translateY(-1px);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .action-card {
+            background: linear-gradient(135deg, #fff 0%, #fffbeb 100%);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 2px solid #fde68a;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .action-card:hover {
+            border-color: #f59e0b;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(245, 158, 11, 0.2);
+        }
+
+        .action-card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-card-label {
+            font-size: 0.9375rem;
+            color: #92400e;
+            font-weight: 600;
+        }
+
+        .metric-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .metric-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 1rem;
+        }
+
+        .metric-value {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .metric-value-large {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #f59e0b;
+        }
+
+        .metric-value-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+
+        .log-entry {
+            padding: 1rem;
+            border: 1px solid #fde68a;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            background: white;
+        }
+
+        .log-entry:hover {
+            background: #fffbeb;
+        }
+
+        .log-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .log-message {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .log-time {
+            font-size: 0.8125rem;
+            color: #6b7280;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            max-width: 540px;
+            width: 90%;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.375rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .modal-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .modal-body {
+            padding: 2rem;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 0.9375rem;
+            color: #111827;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .checkbox-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 0.625rem;
+            border-radius: 0.375rem;
+        }
+
+        .checkbox-item:hover {
+            background: #fffbeb;
+        }
+
+        .checkbox-item input {
+            margin-right: 0.75rem;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            font-size: 0.9375rem;
+            color: #374151;
+        }
+
+        .modal-footer {
+            background: #f9fafb;
+            padding: 1.25rem 2rem;
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #374151;
+            border: 2px solid #e5e7eb;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #f9fafb;
+        }
+
+        .status-icon {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-icon.running { 
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+        }
+        .status-icon.stopped { 
+            background: #ef4444;
+        }
+        .status-icon.maintenance { 
+            background: #f59e0b;
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border: 2px solid #fecaca;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .warning-icon {
+            font-size: 1.75rem;
+        }
+
+        .warning-text {
+            color: #991b1b;
+            font-weight: 600;
+            font-size: 0.9375rem;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 320px;
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        .toast.success { border-left-color: #10b981; }
+        .toast.info { border-left-color: #3b82f6; }
+
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        .toast-message {
+            font-size: 0.9375rem;
+            color: #111827;
+            font-weight: 500;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; padding: 1rem; overflow-x: auto; }
+            .sidebar-logo { display: none; }
+            .main { margin-left: 0; }
+            .header { flex-wrap: wrap; }
+            .content-area { padding: 1rem; }
+            .info-grid, .metric-cards { grid-template-columns: 1fr; }
+            .quick-actions { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid, .quick-actions { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">UC</div>
+            <div class="sidebar-logo-text">University<br>of Cebu</div>
+        </div>
+        <a href="adminDash.html" class="dashboard">Dashboard</a>
+        <a href="adminUserMan.html" class="users">User Management</a>
+        <a href="adminReceipt.html" class="receipts">Receipt Management</a>
+        <a href="adminSystemSettings.html" class="settings">System Settings</a>
+        <a href="adminDatabase.html" class="database">Database</a>
+        <a href="adminSecurity.html" class="security">Security</a>
+        <a href="adminPerformance.html" class="performance">Performance</a>
+        <a href="adminAnalytics.html" class="analytics">Analytics</a>
+        <a href="#" class="server active">Server Status</a>
+        <a href="adminReports.html" class="reports">System Reports</a>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo">UC</div>
+                <div class="header-title">
+                    <h1>Server Status Dashboard</h1>
+                    <p>Monitor and manage server infrastructure</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn-header" onclick="refreshStatus()">🔄 Refresh</button>
+                <button class="btn-header btn-danger" onclick="openRebootModal()">⚡ Reboot</button>
+                <div class="user-info">
+                    <div class="user-name">Admin User</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <div class="page-header">
+                <h2>🖥️ Server Monitoring</h2>
+                <p>Real-time server health and performance metrics</p>
+            </div>
+
+            <div class="stats-grid" id="statsGrid"></div>
+
+            <div class="tabs">
+                <div class="tabs-header">
+                    <button class="tab-button active" onclick="switchTab(event, 'overview')">Overview</button>
+                    <button class="tab-button" onclick="switchTab(event, 'services')">Services</button>
+                    <button class="tab-button" onclick="switchTab(event, 'metrics')">Metrics</button>
+                    <button class="tab-button" onclick="switchTab(event, 'logs')">System Logs</button>
+                </div>
+
+                <div class="tab-content active" id="tab-overview"></div>
+                <div class="tab-content" id="tab-services"></div>
+                <div class="tab-content" id="tab-metrics"></div>
+                <div class="tab-content" id="tab-logs"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Modal -->
+    <div class="modal" id="serviceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="serviceModalTitle">⚙️ Service Action</h3>
+                <button class="modal-close" onclick="closeModal('serviceModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Service</label>
+                    <input type="text" class="form-input" id="serviceNameInput" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Action</label>
+                    <select class="form-select" id="serviceActionSelect">
+                        <option value="start">Start Service</option>
+                        <option value="stop">Stop Service</option>
+                        <option value="restart">Restart Service</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reason (Optional)</label>
+                    <textarea class="form-textarea" id="serviceReasonInput" placeholder="Enter reason for this action..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('serviceModal')">Cancel</button>
+                <button class="btn-primary" onclick="executeServiceAction()">Execute</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reboot Modal -->
+    <div class="modal" id="rebootModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">⚡ Reboot Server</h3>
+                <button class="modal-close" onclick="closeModal('rebootModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="warning-box">
+                    <div class="warning-icon">⚠️</div>
+                    <div class="warning-text">This will restart the entire server and temporarily interrupt all services.</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reboot Type</label>
+                    <select class="form-select">
+                        <option>Graceful Reboot (Recommended)</option>
+                        <option>Forced Reboot</option>
+                        <option>Scheduled Reboot</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reason</label>
+                    <textarea class="form-textarea" placeholder="Enter reason for server reboot..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="rebootConfirm">
+                        <span style="font-size: 0.875rem;">I understand this will interrupt services</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('rebootModal')">Cancel</button>
+                <button class="btn-primary" onclick="executeReboot()">Reboot Server</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Restart Services Modal -->
+    <div class="modal" id="restartServicesModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🔁 Restart Services</h3>
+                <button class="modal-close" onclick="closeModal('restartServicesModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 1rem; color: #6b7280;">Select services to restart:</p>
+                <div class="checkbox-list" id="serviceCheckboxList"></div>
+                <div class="form-group">
+                    <label class="form-label">Restart Order</label>
+                    <select class="form-select">
+                        <option>Sequential (One at a time)</option>
+                        <option>Parallel (All at once)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('restartServicesModal')">Cancel</button>
+                <button class="btn-primary" onclick="executeRestartServices()">Restart Services</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clear Cache Modal -->
+    <div class="modal" id="clearCacheModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🗑️ Clear Cache</h3>
+                <button class="modal-close" onclick="closeModal('clearCacheModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Cache Type</label>
+                    <select class="form-select">
+                        <option>Application Cache</option>
+                        <option>Database Cache</option>
+                        <option>Redis Cache</option>
+                        <option>All Caches</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Additional Options</label>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox">
+                            <span style="font-size: 0.875rem;">Clear temporary files</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox">
+                            <span style="font-size: 0.875rem;">Clear old logs (7+ days)</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox">
+                            <span style="font-size: 0.875rem;">Optimize database tables</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('clearCacheModal')">Cancel</button>
+                <button class="btn-primary" onclick="executeClearCache()">Clear Cache</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Backup Modal -->
+    <div class="modal" id="backupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">💾 System Backup</h3>
+                <button class="modal-close" onclick="closeModal('backupModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Backup Type</label>
+                    <select class="form-select">
+                        <option>Full System Backup</option>
+                        <option>Database Only</option>
+                        <option>Files Only</option>
+                        <option>Configuration Only</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Backup Location</label>
+                    <select class="form-select">
+                        <option>Local Storage</option>
+                        <option>Cloud Storage</option>
+                        <option>External Drive</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Backup Name</label>
+                    <input type="text" class="form-input" placeholder="backup_2024_12_06">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('backupModal')">Cancel</button>
+                <button class="btn-primary" onclick="executeBackup()">Start Backup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let services = [
+            { name: 'Web Server (Nginx)', status: 'running', uptime: '15d 8h', memory: 245, cpu: 12, port: 80 },
+            { name: 'Application Server (Node.js)', status: 'running', uptime: '15d 8h', memory: 1850, cpu: 35, port: 3000 },
+            { name: 'Database (PostgreSQL)', status: 'running', uptime: '15d 8h', memory: 2100, cpu: 25, port: 5432 },
+            { name: 'Redis Cache', status: 'running', uptime: '15d 8h', memory: 456, cpu: 8, port: 6379 },
+            { name: 'Mail Server (Postfix)', status: 'running', uptime: '15d 8h', memory: 89, cpu: 3, port: 25 },
+            { name: 'File Server (SFTP)', status: 'maintenance', uptime: '0m', memory: 0, cpu: 0, port: 22 }
+        ];
+
+        const systemLogs = [
+            { timestamp: '2024-12-06T16:45:23Z', level: 'INFO', service: 'nginx', message: 'Server configuration reloaded successfully' },
+            { timestamp: '2024-12-06T16:30:15Z', level: 'WARN', service: 'postgresql', message: 'Connection pool nearly exhausted (18/20 active)' },
+            { timestamp: '2024-12-06T16:15:08Z', level: 'ERROR', service: 'sftp', message: 'Service stopped for scheduled maintenance' },
+            { timestamp: '2024-12-06T16:00:00Z', level: 'INFO', service: 'system', message: 'Scheduled backup completed successfully' },
+            { timestamp: '2024-12-06T15:45:12Z', level: 'INFO', service: 'node', message: 'Application server health check passed' }
+        ];
+
+        let currentService = null;
+        let charts = {};
+
+        function renderStats() {
+            const running = services.filter(s => s.status === 'running').length;
+            const total = services.length;
+            const health = Math.round((running / total) * 100);
+            const healthColor = health >= 90 ? 'green' : health >= 70 ? 'orange' : 'error';
+            
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-info">
+                            <h3>System Health</h3>
+                            <div class="stat-value ${healthColor}">${health}%</div>
+                            <div class="stat-subtitle">${running}/${total} services</div>
+                        </div>
+                        <div class="stat-icon green">🖥️</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-info">
+                            <h3>CPU Usage</h3>
+                            <div class="stat-value">35%</div>
+                            <span class="badge success">Normal</span>
+                        </div>
+                        <div class="stat-icon blue">💻</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-info">
+                            <h3>Memory Usage</h3>
+                            <div class="stat-value orange">68%</div>
+                            <span class="badge warning">Moderate</span>
+                        </div>
+                        <div class="stat-icon orange">💾</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-content">
+                        <div class="stat-info">
+                            <h3>Network I/O</h3>
+                            <div class="stat-value">145</div>
+                            <div class="stat-subtitle">MB/s</div>
+                        </div>
+                        <div class="stat-icon purple">📡</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderOverviewTab() {
+            document.getElementById('tab-overview').innerHTML = `
+                <div class="info-grid">
+                    <div class="info-section">
+                        <h3>📋 Server Information</h3>
+                        <div class="info-row">
+                            <span class="info-label">Hostname</span>
+                            <span class="info-value">uclm-app-server-01</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">IP Address</span>
+                            <span class="info-value">192.168.1.100</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Operating System</span>
+                            <span class="info-value">Ubuntu 22.04 LTS</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Kernel Version</span>
+                            <span class="info-value">5.15.0-78-generic</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Architecture</span>
+                            <span class="info-value">x86_64</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">CPU Cores</span>
+                            <span class="info-value">8</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Total Memory</span>
+                            <span class="info-value">16 GB</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Total Disk</span>
+                            <span class="info-value">500 GB</span>
+                        </div>
+                    </div>
+                    <div class="info-section">
+                        <h3>⚡ System Uptime</h3>
+                        <div style="text-align: center; padding: 1.5rem 0;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">⏰</div>
+                            <div class="metric-value-large">15d 8h 23m</div>
+                            <div class="metric-value-label">System uptime</div>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Last Boot</span>
+                            <span class="info-value">Nov 21, 2024 12:30 AM</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Timezone</span>
+                            <span class="info-value">Asia/Manila</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-section">
+                    <h3>⚡ Quick Actions</h3>
+                    <div class="quick-actions">
+                        <div class="action-card" onclick="refreshStatus()">
+                            <div class="action-card-icon">🔄</div>
+                            <div class="action-card-label">Refresh Status</div>
+                        </div>
+                        <div class="action-card" onclick="openRestartServicesModal()">
+                            <div class="action-card-icon">🔁</div>
+                            <div class="action-card-label">Restart Services</div>
+                        </div>
+                        <div class="action-card" onclick="openClearCacheModal()">
+                            <div class="action-card-icon">🗑️</div>
+                            <div class="action-card-label">Clear Cache</div>
+                        </div>
+                        <div class="action-card" onclick="openBackupModal()">
+                            <div class="action-card-icon">💾</div>
+                            <div class="action-card-label">Backup System</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderServicesTab() {
+            let checkboxHtml = services.map(s => `
+                <div class="checkbox-item">
+                    <input type="checkbox" value="${s.name}" ${s.status === 'running' ? 'checked' : ''}>
+                    <label>${s.name}</label>
+                </div>
+            `).join('');
+            document.getElementById('serviceCheckboxList').innerHTML = checkboxHtml;
+
+            let tableHtml = services.map(s => {
+                const statusBadge = s.status === 'running' ? 
+                    '<span class="badge success">Running</span>' : 
+                    s.status === 'maintenance' ? 
+                    '<span class="badge warning">Maintenance</span>' : 
+                    '<span class="badge error">Stopped</span>';
+                
+                return `
+                    <tr>
+                        <td>
+                            <div class="service-name">
+                                <span class="status-icon ${s.status}"></span>
+                                ${s.name}
+                            </div>
+                        </td>
+                        <td>${statusBadge}</td>
+                        <td>${s.uptime}</td>
+                        <td>${s.memory} MB</td>
+                        <td>${s.cpu}%</td>
+                        <td>${s.port || 'N/A'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-small" onclick="openServiceModal('${s.name}', 'start')">▶️ Start</button>
+                                <button class="btn-small" onclick="openServiceModal('${s.name}', 'stop')">⏸️ Stop</button>
+                                <button class="btn-small" onclick="openServiceModal('${s.name}', 'restart')">🔄 Restart</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('tab-services').innerHTML = `
+                <table class="services-table">
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Status</th>
+                            <th>Uptime</th>
+                            <th>Memory</th>
+                            <th>CPU</th>
+                            <th>Port</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>${tableHtml}</tbody>
+                </table>
+            `;
+        }
+
+        function renderMetricsTab() {
+            document.getElementById('tab-metrics').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">📊 Resource Usage Over Time</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="chart-container">
+                            <canvas id="resourceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="metric-cards">
+                    <div class="metric-card">
+                        <h3>CPU Usage</h3>
+                        <div class="metric-value">
+                            <div class="metric-value-large">35%</div>
+                            <div class="metric-value-label">Current Usage</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Memory Usage</h3>
+                        <div class="metric-value">
+                            <div class="metric-value-large">68%</div>
+                            <div class="metric-value-label">Current Usage</div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Network I/O</h3>
+                        <div class="metric-value">
+                            <div class="metric-value-large">145</div>
+                            <div class="metric-value-label">MB/s Current</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            setTimeout(initMetricsChart, 100);
+        }
+
+        function renderLogsTab() {
+            let logsHtml = systemLogs.map(log => {
+                const badgeClass = log.level === 'ERROR' ? 'error' : log.level === 'WARN' ? 'warning' : 'success';
+                const time = new Date(log.timestamp).toLocaleString();
+                return `
+                    <div class="log-entry">
+                        <div class="log-header">
+                            <span class="badge ${badgeClass}">${log.level}</span>
+                            <span class="log-time">${log.service}</span>
+                            <span class="log-time">•</span>
+                            <span class="log-time">${time}</span>
+                        </div>
+                        <div class="log-message">${log.message}</div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('tab-logs').innerHTML = logsHtml;
+        }
+
+        function initMetricsChart() {
+            const ctx = document.getElementById('resourceChart');
+            if (!ctx) return;
+            
+            if (charts.resource) charts.resource.destroy();
+            
+            charts.resource = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'],
+                    datasets: [
+                        {
+                            label: 'Network I/O',
+                            data: [125, 152, 135, 178, 145, 168, 123],
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Memory Usage',
+                            data: [68, 72, 69, 75, 70, 73, 68],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'CPU Usage',
+                            data: [25, 35, 28, 48, 38, 42, 35],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function switchTab(event, tabName) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            
+            if (tabName === 'overview') renderOverviewTab();
+            else if (tabName === 'services') renderServicesTab();
+            else if (tabName === 'metrics') renderMetricsTab();
+            else if (tabName === 'logs') renderLogsTab();
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function openServiceModal(serviceName, action) {
+            currentService = serviceName;
+            document.getElementById('serviceNameInput').value = serviceName;
+            document.getElementById('serviceActionSelect').value = action;
+            document.getElementById('serviceModalTitle').textContent = `⚙️ ${action.charAt(0).toUpperCase() + action.slice(1)} Service`;
+            openModal('serviceModal');
+        }
+
+        function openRebootModal() { openModal('rebootModal'); }
+        function openRestartServicesModal() { renderServicesTab(); openModal('restartServicesModal'); }
+        function openClearCacheModal() { openModal('clearCacheModal'); }
+        function openBackupModal() { openModal('backupModal'); }
+
+        function executeServiceAction() {
+            const name = document.getElementById('serviceNameInput').value;
+            const action = document.getElementById('serviceActionSelect').value;
+            const idx = services.findIndex(s => s.name === name);
+            if (idx > -1) {
+                if (action === 'start') services[idx].status = 'running';
+                if (action === 'stop') services[idx].status = 'stopped';
+                if (action === 'restart') { services[idx].status = 'running'; services[idx].uptime = '0m'; }
+                renderServicesTab();
+                renderStats();
+                closeModal('serviceModal');
+                showToast(`✅ ${action} executed for ${name}`, 'success');
+            }
+        }
+
+        function executeReboot() {
+            if (!document.getElementById('rebootConfirm').checked) {
+                showToast('⚠️ Please confirm you understand the impact', 'info');
+                return;
+            }
+            closeModal('rebootModal');
+            showToast('⚡ Server reboot scheduled', 'success');
+        }
+
+        function executeRestartServices() {
+            const checked = document.querySelectorAll('#serviceCheckboxList input:checked');
+            if (checked.length === 0) {
+                showToast('⚠️ Select at least one service', 'info');
+                return;
+            }
+            closeModal('restartServicesModal');
+            showToast(`🔄 Restarting ${checked.length} service(s)`, 'success');
+        }
+
+        function executeClearCache() {
+            closeModal('clearCacheModal');
+            showToast('🗑️ Cache cleared successfully', 'success');
+        }
+
+        function executeBackup() {
+            closeModal('backupModal');
+            showToast('💾 Backup started', 'success');
+        }
+
+        function refreshStatus() {
+            showToast('🔄 Status refreshed', 'success');
+            renderStats();
+        }
+
+        function showToast(message, type) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div class="toast-icon">${type === 'success' ? '✓' : 'ℹ'}</div>
+                <div class="toast-message">${message}</div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function logout() {
+            window.location.href = 'index.html';
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderStats();
+            renderOverviewTab();
+            renderServicesTab();
+            renderLogsTab();
+        });
+    </script>
+</body>
+</html>
